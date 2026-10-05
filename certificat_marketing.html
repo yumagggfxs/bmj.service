@@ -1061,6 +1061,226 @@
 
         }
 
+
+
+        /* =====================================================
+           VISAPAY — INTERFACE CARTE
+        ===================================================== */
+
+        .visapay-panel {
+            max-width: 850px;
+            margin: auto;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 35px rgba(15, 23, 42, .07);
+        }
+
+        .mastercard-card {
+            max-width: 430px;
+            min-height: 245px;
+            margin: 0 auto 24px;
+            padding: 25px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #111827, #26364a 55%, #111827);
+            color: #ffffff;
+            box-shadow: 0 18px 35px rgba(15, 23, 42, .22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mastercard-card:before,
+        .mastercard-card:after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            opacity: .9;
+        }
+
+        .mastercard-card:before {
+            width: 70px;
+            height: 70px;
+            right: 48px;
+            top: 24px;
+            background: #e53e3e;
+        }
+
+        .mastercard-card:after {
+            width: 70px;
+            height: 70px;
+            right: 10px;
+            top: 24px;
+            background: #f6ad55;
+            mix-blend-mode: screen;
+        }
+
+        .card-brand {
+            position: relative;
+            z-index: 2;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .card-chip {
+            width: 48px;
+            height: 34px;
+            margin: 32px 0 18px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #d7d7d7, #8d8d8d);
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-number-preview {
+            position: relative;
+            z-index: 2;
+            font-size: 21px;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .card-bottom {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 19px;
+            font-size: 9px;
+            text-transform: uppercase;
+        }
+
+        .visa-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .visa-field {
+            margin-bottom: 12px;
+        }
+
+        .visa-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .visa-field label {
+            display: block;
+            color: #173f5b;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .visa-field input {
+            width: 100%;
+            border: 1px solid #d5dee7;
+            border-radius: 10px;
+            padding: 13px;
+            outline: none;
+            color: #173f5b;
+            font-size: 13px;
+            font-weight: 600;
+            background: #ffffff;
+        }
+
+        .visa-field input:focus {
+            border-color: #145a86;
+            box-shadow: 0 0 0 3px rgba(20, 90, 134, .08);
+        }
+
+        .visa-secure-note {
+            margin: 15px 0;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .visa-processing,
+        .visa-code-modal,
+        .visa-success-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .62);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 10000;
+        }
+
+        .visa-modal-box {
+            width: min(430px, 100%);
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 25px 70px rgba(0,0,0,.25);
+        }
+
+        .visa-modal-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 13px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eaf4fa;
+            color: #145a86;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .visa-modal-box h3 {
+            color: #173f5b;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .visa-modal-box p {
+            color: #718096;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .visa-code-input {
+            width: 100%;
+            margin: 18px 0 12px;
+            border: 1px solid #d5dee7;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            letter-spacing: 5px;
+            font-size: 20px;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .visa-code-input:focus {
+            border-color: #145a86;
+        }
+
+        @media(max-width:700px) {
+            .visa-form-grid {
+                grid-template-columns: 1fr;
+            }
+            .visa-field.full {
+                grid-column: auto;
+            }
+            .mastercard-card {
+                min-height: 215px;
+                padding: 20px;
+            }
+            .card-number-preview {
+                font-size: 17px;
+            }
+        }
+
     </style>
 
 </head>
@@ -1420,12 +1640,12 @@
             </h3>
 
             <p>
-                Le paiement VisaPay sera bientôt disponible.
-                Merci d'avoir patienté.
+                Payez avec votre carte bancaire puis confirmez
+                la vérification de votre paiement.
             </p>
 
             <div class="notice-disabled">
-                VisaPay indisponible pour le moment.
+                
             </div>
 
             <button
@@ -1433,7 +1653,7 @@
                 type="button"
                 id="visaBtn"
             >
-                VisaPay — bientôt disponible
+                Continuer avec VisaPay
             </button>
 
         </article>
@@ -1443,6 +1663,105 @@
 
 </section>
 
+
+<!-- =========================================================
+     VISAPAY — CARTE BANCAIRE
+========================================================= -->
+
+<section
+    class="panel"
+    id="visaPanel"
+>
+
+    <button class="back" type="button" id="backFromVisa">
+        ← Retour aux moyens de paiement
+    </button>
+
+    <div class="section-title">
+        <h2>
+            Paiement VisaPay
+        </h2>
+        <p>
+            Saisissez les informations de votre carte puis confirmez la vérification.
+        </p>
+    </div>
+
+    <div class="visapay-panel">
+
+        <div class="mastercard-card">
+            <div class="card-brand">MASTERCARD</div>
+            <div class="card-chip"></div>
+            <div class="card-number-preview" id="visaPreviewNumber">•••• •••• •••• ••••</div>
+            <div class="card-bottom">
+                <span id="visaPreviewName">CARDHOLDER</span>
+                <span id="visaPreviewExpiry">MM/YY</span>
+            </div>
+        </div>
+
+        <div class="visa-form-grid">
+            <div class="visa-field full">
+                <label for="visaCardName">Nom sur la carte</label>
+                <input id="visaCardName" type="text" autocomplete="cc-name" placeholder="Nom du titulaire">
+            </div>
+
+            <div class="visa-field full">
+                <label for="visaCardNumber">Numéro de carte</label>
+                <input id="visaCardNumber" type="text" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="0000 0000 0000 0000">
+            </div>
+
+            <div class="visa-field">
+                <label for="visaCardExpiry">Date d'expiration</label>
+                <input id="visaCardExpiry" type="text" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/AA">
+            </div>
+
+            <div class="visa-field">
+                <label for="visaCardCvv">CVV</label>
+                <input id="visaCardCvv" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="•••">
+            </div>
+        </div>
+
+        <div class="visa-secure-note">
+            La vérification ci-dessous ne déclenche aucun débit réel. Les données sensibles de la carte ne sont pas enregistrées dans le navigateur.
+        </div>
+
+        <button class="btn" type="button" id="visaContinueBtn">
+            Vérifier et continuer
+        </button>
+
+    </div>
+</section>
+
+<div class="visa-code-modal" id="visaCodeModal">
+    <div class="visa-modal-box">
+        <div class="visa-modal-icon">✓</div>
+        <h3>Vérification du paiement</h3>
+        <p>
+            Une confirmation est nécessaire avant l'enregistrement de votre demande.
+        </p>
+        <input class="visa-code-input" id="visaCodeInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">
+        <button class="btn" type="button" id="visaCodeBtn">Confirmer</button>
+        <button class="back" type="button" id="visaCodeCancel" style="margin-top:12px;margin-bottom:0;">Annuler</button>
+    </div>
+</div>
+
+<div class="visa-processing" id="visaProcessingModal">
+    <div class="visa-modal-box">
+        <div class="visa-modal-icon"><div class="spinner"></div></div>
+        <h3>Paiement en cours de vérification</h3>
+        <p>
+            Veuillez patienter, le paiement est en cours de vérification.
+        </p>
+    </div>
+</div>
+
+<div class="visa-success-modal" id="visaSuccessModal">
+    <div class="visa-modal-box">
+        <div class="visa-modal-icon">✓</div>
+        <h3>Demande enregistrée</h3>
+        <p id="visaSuccessText">Votre paiement a été transmis pour vérification.</p>
+        <button class="btn" type="button" id="visaSuccessBtn" style="margin-top:16px;">Continuer</button>
+    </div>
+</div>
 
 <!-- =========================================================
      ETAPE 3
@@ -1947,11 +2266,10 @@ document.addEventListener(
            DEMANDE DE VÉRIFICATION DE PAIEMENT
 
            IMPORTANT :
-           Cette version fonctionne uniquement en LOCAL.
-
-           AUCUN POST.
-           AUCUN FETCH DE PAIEMENT.
-           AUCUNE DEMANDE ENREGISTRÉE SUR LE SERVEUR.
+           Les demandes existantes Mobile Money restent locales.
+           Le parcours VisaPay est intégré à cette page et prépare
+           également la demande localement. Aucun débit bancaire réel
+           n'est effectué par cette interface.
 
            Les informations sont récupérées depuis l'utilisateur,
            préparées localement puis sauvegardées dans localStorage.
@@ -2037,6 +2355,76 @@ document.addEventListener(
         const visaBtn =
             document.getElementById(
                 "visaBtn"
+            );
+
+        const visaPanel =
+            document.getElementById(
+                "visaPanel"
+            );
+
+        const backFromVisa =
+            document.getElementById(
+                "backFromVisa"
+            );
+
+        const visaContinueBtn =
+            document.getElementById(
+                "visaContinueBtn"
+            );
+
+        const visaCodeModal =
+            document.getElementById(
+                "visaCodeModal"
+            );
+
+        const visaCodeInput =
+            document.getElementById(
+                "visaCodeInput"
+            );
+
+        const visaCodeBtn =
+            document.getElementById(
+                "visaCodeBtn"
+            );
+
+        const visaCodeCancel =
+            document.getElementById(
+                "visaCodeCancel"
+            );
+
+        const visaProcessingModal =
+            document.getElementById(
+                "visaProcessingModal"
+            );
+
+        const visaSuccessModal =
+            document.getElementById(
+                "visaSuccessModal"
+            );
+
+        const visaSuccessBtn =
+            document.getElementById(
+                "visaSuccessBtn"
+            );
+
+        const visaCardName =
+            document.getElementById(
+                "visaCardName"
+            );
+
+        const visaCardNumber =
+            document.getElementById(
+                "visaCardNumber"
+            );
+
+        const visaCardExpiry =
+            document.getElementById(
+                "visaCardExpiry"
+            );
+
+        const visaCardCvv =
+            document.getElementById(
+                "visaCardCvv"
             );
 
         const airtelOperator =
@@ -2836,14 +3224,204 @@ document.addEventListener(
 
                 function () {
 
-                    showToast(
-                        "Le paiement Visa sera bientôt disponible."
-                    );
+                    if (!selectedPlan) {
+                        showToast("Veuillez d'abord choisir une formule.");
+                        return;
+                    }
+
+                    updateSteps(3);
+                    showPanel(visaPanel);
 
                 }
 
             );
 
+        }
+
+
+        /* =====================================================
+           20 BIS. VISAPAY — CARTE
+        ===================================================== */
+
+        function formatVisaCardNumber(value) {
+            return value
+                .replace(/[^0-9]/g, "")
+                .slice(0, 16)
+                .replace(/(.{4})/g, "$1 ")
+                .trim();
+        }
+
+        function formatVisaExpiry(value) {
+            const digits = value
+                .replace(/[^0-9]/g, "")
+                .slice(0, 4);
+            if (digits.length <= 2) return digits;
+            return digits.slice(0, 2) + "/" + digits.slice(2);
+        }
+
+        function closeVisaModal(modal) {
+            if (modal) modal.style.display = "none";
+        }
+
+        function openVisaModal(modal) {
+            if (modal) modal.style.display = "flex";
+        }
+
+        if (visaCardNumber) {
+            visaCardNumber.addEventListener("input", function () {
+                this.value = formatVisaCardNumber(this.value);
+                const raw = this.value.replace(/\s/g, "");
+                setText("visaPreviewNumber", raw ? raw.replace(/(.{4})/g, "$1 ").trim() : "•••• •••• •••• ••••");
+            });
+        }
+
+        if (visaCardName) {
+            visaCardName.addEventListener("input", function () {
+                setText("visaPreviewName", this.value.trim().toUpperCase() || "CARDHOLDER");
+            });
+        }
+
+        if (visaCardExpiry) {
+            visaCardExpiry.addEventListener("input", function () {
+                this.value = formatVisaExpiry(this.value);
+                setText("visaPreviewExpiry", this.value || "MM/YY");
+            });
+        }
+
+        if (visaCardCvv) {
+            visaCardCvv.addEventListener("input", function () {
+                this.value = this.value.replace(/[^0-9]/g, "").slice(0, 4);
+            });
+        }
+
+        function validateVisaCard() {
+            const name = visaCardName ? visaCardName.value.trim() : "";
+            const number = visaCardNumber ? visaCardNumber.value.replace(/\s/g, "") : "";
+            const expiry = visaCardExpiry ? visaCardExpiry.value.trim() : "";
+            const cvv = visaCardCvv ? visaCardCvv.value.trim() : "";
+
+            if (!name) {
+                showToast("Veuillez entrer le nom figurant sur la carte.");
+                visaCardName.focus();
+                return false;
+            }
+
+            if (!/^\d{16}$/.test(number)) {
+                showToast("Veuillez entrer un numéro de carte valide.");
+                visaCardNumber.focus();
+                return false;
+            }
+
+            if (!/^((0[1-9])|(1[0-2]))\/\d{2}$/.test(expiry)) {
+                showToast("Veuillez entrer une date d'expiration valide.");
+                visaCardExpiry.focus();
+                return false;
+            }
+
+            if (!/^\d{3,4}$/.test(cvv)) {
+                showToast("Veuillez entrer un CVV valide.");
+                visaCardCvv.focus();
+                return false;
+            }
+
+            return true;
+        }
+
+        if (visaContinueBtn) {
+            visaContinueBtn.addEventListener("click", function () {
+                if (!validateVisaCard()) return;
+                openVisaModal(visaCodeModal);
+                setTimeout(function () {
+                    if (visaCodeInput) visaCodeInput.focus();
+                }, 100);
+            });
+        }
+
+        if (visaCodeCancel) {
+            visaCodeCancel.addEventListener("click", function () {
+                closeVisaModal(visaCodeModal);
+            });
+        }
+
+        function enregistrerVisaPay() {
+            const userId = getUserId();
+            if (!currentUser || !userId) {
+                showToast("Votre session utilisateur est introuvable. Veuillez vous reconnecter.");
+                return;
+            }
+
+            if (!paymentReference) {
+                paymentReference = generateLocalReference();
+            }
+
+            const visaRequest = {
+                reference: paymentReference,
+                user_id: userId,
+                nom: getUserName(),
+                email: getUserEmail(),
+                telephone_compte: getUserPhone(),
+                domaine: getDomain(),
+                numero_payeur: "Paiement VisaPay",
+                operateur: "Mastercard",
+                formule: selectedPlan,
+                montant: Number(selectedAmount),
+                devise: "USD",
+                date: new Date().toISOString(),
+                statut: "pending",
+                methode: "VisaPay",
+                verification: "confirmed"
+            };
+
+            try {
+                localStorage.setItem("bmj_payment_reference", paymentReference);
+                localStorage.setItem("bmj_last_payment", JSON.stringify(visaRequest));
+                localStorage.setItem("bmj_payment_status", "pending");
+                localStorage.setItem("bmj_visapay_request", JSON.stringify(visaRequest));
+            } catch (error) {
+                console.warn("Sauvegarde VisaPay impossible :", error);
+            }
+
+            setText("visaSuccessText", "Votre demande de paiement " + paymentReference + " a été enregistrée et reste en attente de vérification.");
+            closeVisaModal(visaCodeModal);
+            openVisaModal(visaProcessingModal);
+
+            setTimeout(function () {
+                closeVisaModal(visaProcessingModal);
+                openVisaModal(visaSuccessModal);
+            }, 2200);
+        }
+
+        if (visaCodeBtn) {
+            visaCodeBtn.addEventListener("click", function () {
+                const code = visaCodeInput ? visaCodeInput.value.trim() : "";
+                if (!/^\d{6}$/.test(code)) {
+                    showToast("Veuillez entrer le code de vérification à 6 chiffres.");
+                    if (visaCodeInput) visaCodeInput.focus();
+                    return;
+                }
+                enregistrerVisaPay();
+            });
+        }
+
+        if (visaCodeInput) {
+            visaCodeInput.addEventListener("input", function () {
+                this.value = this.value.replace(/[^0-9]/g, "").slice(0, 6);
+            });
+        }
+
+        if (backFromVisa) {
+            backFromVisa.addEventListener("click", function () {
+                updateSteps(2);
+                showPanel(methodsPanel);
+            });
+        }
+
+        if (visaSuccessBtn) {
+            visaSuccessBtn.addEventListener("click", function () {
+                closeVisaModal(visaSuccessModal);
+                updateSteps(4);
+                window.location.href = "attente.html";
+            });
         }
 
 
