@@ -240,7 +240,7 @@
             busy = true;
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connexion...';
-            showMsg(adminAccess ? "Connexion administrateur locale..." : "Vérification du compte local...", "info");
+            showMsg(adminAccess ? "Connexion administrateur..." : "Vérification du compte local...", "info");
 
             try {
                 const users = getUsersList();
@@ -259,7 +259,7 @@
                 } else {
                     if (!profil) {
                         openUpdateModal({});
-                        throw new Error("Aucun compte local trouvé pour cette adresse e-mail.");
+                        throw new Error("Aucun compte trouvé pour cette adresse e-mail.");
                     }
 
                     if (profil.password !== undefined && String(profil.password) !== password) {
@@ -306,7 +306,7 @@
                     localStorage.removeItem("bmj_saved_email");
                 }
 
-                showMsg(adminAccess ? "Accès administrateur local accordé. Redirection..." : "Connexion locale réussie. Redirection...", "success");
+                showMsg(adminAccess ? "Accès administrateur accordé. Redirection..." : "Connexion réussie. Redirection...", "success");
                 setTimeout(function () { window.location.replace(DASHBOARD_URL); }, 600);
             } catch (err) {
                 showMsg((err && err.message) || "Erreur de connexion.", "error");
