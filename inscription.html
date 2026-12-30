@@ -57,7 +57,7 @@
 
             min-height: 100vh;
 
-            font-family: "Poppins", sans-serif;
+            font-family: "Poppins", system-ui, -apple-system, sans-serif;
 
             background:
                 linear-gradient(
@@ -434,7 +434,7 @@
 
             outline: none;
 
-            font-family: "Poppins", sans-serif;
+            font-family: "Poppins", system-ui, -apple-system, sans-serif;
 
             font-size: 13px;
 
@@ -675,7 +675,7 @@
 
             color: white;
 
-            font-family: "Poppins", sans-serif;
+            font-family: "Poppins", system-ui, -apple-system, sans-serif;
 
             font-size: 14px;
 
@@ -1001,7 +1001,7 @@
 
             border-radius: 11px;
 
-            font-family: "Poppins", sans-serif;
+            font-family: "Poppins", system-ui, -apple-system, sans-serif;
 
             font-weight: 700;
 
@@ -1245,7 +1245,7 @@
 
             <p>
                 Remplissez les informations ci-dessous pour
-                rejoindre BMJ SERVICE.
+                rejoindre BMJ SERVICE (mode local).
             </p>
 
         </div>
@@ -1343,7 +1343,7 @@
 
                         <img
                             id="drapeauPays"
-                            src="https://flagcdn.com/w160/cd.png"
+                            src=""
                             alt="Drapeau du pays"
                         >
 
@@ -1814,2353 +1814,372 @@ document.addEventListener("DOMContentLoaded", function () {
 
     "use strict";
 
-
     /* =========================================================
-       CONFIGURATION SERVEUR
+       CONFIGURATION 100% LOCALE
     ========================================================= */
 
-    const API_BASE =
-        "https://back-end-12027.onrender.com";
+    const STORAGE_USERS_KEY = "bmj_users_list";
+    const DASHBOARD_URL = "dashboard.html";
 
-    const INSCRIPTION_URL =
-        API_BASE + "/api/inscription";
+    const form = document.getElementById("formInscription");
+    const nom = document.getElementById("nom");
+    const sexe = document.getElementById("sexe");
+    const pays = document.getElementById("pays");
+    const indicatif = document.getElementById("indicatif");
+    const telephone = document.getElementById("telephone");
+    const ville = document.getElementById("ville");
+    const email = document.getElementById("email");
+    const domaine = document.getElementById("domaine");
+    const niveau = document.getElementById("niveau");
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirmPassword");
+    const photo = document.getElementById("photo");
+    const previewPhoto = document.getElementById("previewPhoto");
+    const conditions = document.getElementById("conditions");
+    const btnInscription = document.getElementById("btnInscription");
+    const confirmationModal = document.getElementById("confirmationModal");
+    const confirmationText = document.getElementById("confirmationText");
+    const cancelRegistration = document.getElementById("cancelRegistration");
+    const confirmRegistration = document.getElementById("confirmRegistration");
+    const flagImg = document.getElementById("drapeauPays");
 
-    const CONNEXION_URL =
-        API_BASE + "/api/connexion";
-
-    const HEALTH_URL =
-        API_BASE + "/api/health";
-
-
-    /* =========================================================
-       ELEMENTS
-    ========================================================= */
-
-    const form =
-        document.getElementById("formInscription");
-
-    const nom =
-        document.getElementById("nom");
-
-    const sexe =
-        document.getElementById("sexe");
-
-    const pays =
-        document.getElementById("pays");
-
-    const indicatif =
-        document.getElementById("indicatif");
-
-    const telephone =
-        document.getElementById("telephone");
-
-    const ville =
-        document.getElementById("ville");
-
-    const email =
-        document.getElementById("email");
-
-    const domaine =
-        document.getElementById("domaine");
-
-    const niveau =
-        document.getElementById("niveau");
-
-    const password =
-        document.getElementById("password");
-
-    const confirmPassword =
-        document.getElementById("confirmPassword");
-
-    const photo =
-        document.getElementById("photo");
-
-    const previewPhoto =
-        document.getElementById("previewPhoto");
-
-    const conditions =
-        document.getElementById("conditions");
-
-    const btnInscription =
-        document.getElementById("btnInscription");
-
-    const confirmationModal =
-        document.getElementById("confirmationModal");
-
-    const confirmationText =
-        document.getElementById("confirmationText");
-
-    const cancelRegistration =
-        document.getElementById("cancelRegistration");
-
-    const confirmRegistration =
-        document.getElementById("confirmRegistration");
-
-
-    /* =========================================================
-       VERIFICATION
-    ========================================================= */
-
-    if (!form) {
-
-        console.error(
-            "BMJ SERVICE : #formInscription introuvable."
-        );
-
-        return;
-    }
-
-
-    const requiredElements = [
-
-        nom,
-        sexe,
-        pays,
-        indicatif,
-        telephone,
-        ville,
-        email,
-        domaine,
-        niveau,
-        password,
-        confirmPassword,
-        photo,
-        previewPhoto,
-        conditions,
-        btnInscription,
-        confirmationModal,
-        confirmationText,
-        cancelRegistration,
-        confirmRegistration
-
-    ];
-
-
-    const missingElements =
-        requiredElements.filter(
-            element => !element
-        );
-
-
-    if (missingElements.length > 0) {
-
-        console.error(
-            "BMJ SERVICE : éléments manquants :",
-            missingElements
-        );
-
-        return;
-    }
-
-
-    /* =========================================================
-       PAYS
-    ========================================================= */
+    if (!form) return;
 
     const countries = [
-
-        {
-            name: "République Démocratique du Congo",
-            iso: "cd",
-            code: "+243",
-            cities: [
-                "Kinshasa",
-                "Lubumbashi",
-                "Goma",
-                "Bukavu",
-                "Kolwezi",
-                "Kisangani",
-                "Matadi",
-                "Mbuji-Mayi",
-                "Kananga"
-            ]
-        },
-
-        {
-            name: "Congo-Brazzaville",
-            iso: "cg",
-            code: "+242",
-            cities: [
-                "Brazzaville",
-                "Pointe-Noire",
-                "Dolisie",
-                "Nkayi",
-                "Ouesso"
-            ]
-        },
-
-        {
-            name: "Zambie",
-            iso: "zm",
-            code: "+260",
-            cities: [
-                "Lusaka",
-                "Kitwe",
-                "Ndola",
-                "Livingstone",
-                "Kabwe"
-            ]
-        },
-
-        {
-            name: "Tanzanie",
-            iso: "tz",
-            code: "+255",
-            cities: [
-                "Dar es Salaam",
-                "Dodoma",
-                "Arusha",
-                "Mwanza",
-                "Mbeya"
-            ]
-        },
-
-        {
-            name: "France",
-            iso: "fr",
-            code: "+33",
-            cities: [
-                "Paris",
-                "Marseille",
-                "Lyon",
-                "Toulouse",
-                "Nice"
-            ]
-        },
-
-        {
-            name: "Côte d'Ivoire",
-            iso: "ci",
-            code: "+225",
-            cities: [
-                "Abidjan",
-                "Bouaké",
-                "Yamoussoukro",
-                "Daloa",
-                "Korhogo"
-            ]
-        },
-
-        {
-            name: "Cameroun",
-            iso: "cm",
-            code: "+237",
-            cities: [
-                "Yaoundé",
-                "Douala",
-                "Bafoussam",
-                "Garoua",
-                "Bamenda"
-            ]
-        },
-
-        {
-            name: "Sénégal",
-            iso: "sn",
-            code: "+221",
-            cities: [
-                "Dakar",
-                "Touba",
-                "Thiès",
-                "Saint-Louis",
-                "Kaolack"
-            ]
-        },
-
-        {
-            name: "Gabon",
-            iso: "ga",
-            code: "+241",
-            cities: [
-                "Libreville",
-                "Port-Gentil",
-                "Franceville",
-                "Oyem",
-                "Moanda"
-            ]
-        },
-
-        {
-            name: "Togo",
-            iso: "tg",
-            code: "+228",
-            cities: [
-                "Lomé",
-                "Sokodé",
-                "Kara",
-                "Atakpamé",
-                "Kpalimé"
-            ]
-        },
-
-        {
-            name: "Bénin",
-            iso: "bj",
-            code: "+229",
-            cities: [
-                "Cotonou",
-                "Porto-Novo",
-                "Parakou",
-                "Abomey-Calavi",
-                "Djougou"
-            ]
-        },
-
-        {
-            name: "Mali",
-            iso: "ml",
-            code: "+223",
-            cities: [
-                "Bamako",
-                "Sikasso",
-                "Mopti",
-                "Ségou",
-                "Kayes"
-            ]
-        },
-
-        {
-            name: "Burkina Faso",
-            iso: "bf",
-            code: "+226",
-            cities: [
-                "Ouagadougou",
-                "Bobo-Dioulasso",
-                "Koudougou",
-                "Banfora",
-                "Ouahigouya"
-            ]
-        },
-
-        {
-            name: "Rwanda",
-            iso: "rw",
-            code: "+250",
-            cities: [
-                "Kigali",
-                "Butare",
-                "Gisenyi",
-                "Ruhengeri",
-                "Byumba"
-            ]
-        },
-
-        {
-            name: "Burundi",
-            iso: "bi",
-            code: "+257",
-            cities: [
-                "Bujumbura",
-                "Gitega",
-                "Ngozi",
-                "Muyinga",
-                "Rutana"
-            ]
-        },
-
-        {
-            name: "Belgique",
-            iso: "be",
-            code: "+32",
-            cities: [
-                "Bruxelles",
-                "Anvers",
-                "Gand",
-                "Liège",
-                "Charleroi"
-            ]
-        },
-
-        {
-            name: "Canada",
-            iso: "ca",
-            code: "+1",
-            cities: [
-                "Montréal",
-                "Toronto",
-                "Ottawa",
-                "Vancouver",
-                "Québec"
-            ]
-        },
-
-        {
-            name: "Algérie",
-            iso: "dz",
-            code: "+213",
-            cities: [
-                "Alger",
-                "Oran",
-                "Constantine",
-                "Annaba",
-                "Blida"
-            ]
-        },
-
-        {
-            name: "Maroc",
-            iso: "ma",
-            code: "+212",
-            cities: [
-                "Casablanca",
-                "Rabat",
-                "Marrakech",
-                "Fès",
-                "Tanger"
-            ]
-        },
-
-        {
-            name: "Tunisie",
-            iso: "tn",
-            code: "+216",
-            cities: [
-                "Tunis",
-                "Sfax",
-                "Sousse",
-                "Bizerte",
-                "Gabès"
-            ]
-        },
-
-        {
-            name: "Afrique du Sud",
-            iso: "za",
-            code: "+27",
-            cities: [
-                "Johannesburg",
-                "Cape Town",
-                "Durban",
-                "Pretoria",
-                "Gqeberha"
-            ]
-        },
-
-        {
-            name: "Nigéria",
-            iso: "ng",
-            code: "+234",
-            cities: [
-                "Lagos",
-                "Abuja",
-                "Kano",
-                "Ibadan",
-                "Port Harcourt"
-            ]
-        },
-
-        {
-            name: "Kenya",
-            iso: "ke",
-            code: "+254",
-            cities: [
-                "Nairobi",
-                "Mombasa",
-                "Kisumu",
-                "Nakuru",
-                "Eldoret"
-            ]
-        },
-
-        {
-            name: "Angola",
-            iso: "ao",
-            code: "+244",
-            cities: [
-                "Luanda",
-                "Huambo",
-                "Lobito",
-                "Benguela",
-                "Lubango"
-            ]
-        },
-
-        {
-            name: "Allemagne",
-            iso: "de",
-            code: "+49",
-            cities: [
-                "Berlin",
-                "Hambourg",
-                "Munich",
-                "Cologne",
-                "Francfort"
-            ]
-        },
-
-        {
-            name: "Espagne",
-            iso: "es",
-            code: "+34",
-            cities: [
-                "Madrid",
-                "Barcelone",
-                "Valence",
-                "Séville",
-                "Bilbao"
-            ]
-        },
-
-        {
-            name: "Italie",
-            iso: "it",
-            code: "+39",
-            cities: [
-                "Rome",
-                "Milan",
-                "Naples",
-                "Turin",
-                "Florence"
-            ]
-        },
-
-        {
-            name: "Royaume-Uni",
-            iso: "gb",
-            code: "+44",
-            cities: [
-                "Londres",
-                "Manchester",
-                "Birmingham",
-                "Liverpool",
-                "Glasgow"
-            ]
-        },
-
-        {
-            name: "États-Unis",
-            iso: "us",
-            code: "+1",
-            cities: [
-                "New York",
-                "Los Angeles",
-                "Chicago",
-                "Houston",
-                "Miami"
-            ]
-        },
-
-        {
-            name: "Chine",
-            iso: "cn",
-            code: "+86",
-            cities: [
-                "Pékin",
-                "Shanghai",
-                "Guangzhou",
-                "Shenzhen",
-                "Chengdu"
-            ]
-        },
-
-        {
-            name: "Inde",
-            iso: "in",
-            code: "+91",
-            cities: [
-                "New Delhi",
-                "Mumbai",
-                "Bangalore",
-                "Chennai",
-                "Hyderabad"
-            ]
-        },
-
-        {
-            name: "Brésil",
-            iso: "br",
-            code: "+55",
-            cities: [
-                "São Paulo",
-                "Rio de Janeiro",
-                "Brasília",
-                "Salvador",
-                "Fortaleza"
-            ]
-        }
-
+        { name: "République Démocratique du Congo", iso: "CD", code: "+243", cities: ["Kinshasa", "Lubumbashi", "Goma", "Bukavu", "Kolwezi", "Kisangani", "Matadi", "Mbuji-Mayi", "Kananga"] },
+        { name: "Congo-Brazzaville", iso: "CG", code: "+242", cities: ["Brazzaville", "Pointe-Noire", "Dolisie", "Nkayi", "Ouesso"] },
+        { name: "Zambie", iso: "ZM", code: "+260", cities: ["Lusaka", "Kitwe", "Ndola", "Livingstone", "Kabwe"] },
+        { name: "Tanzanie", iso: "TZ", code: "+255", cities: ["Dar es Salaam", "Dodoma", "Arusha", "Mwanza", "Mbeya"] },
+        { name: "France", iso: "FR", code: "+33", cities: ["Paris", "Marseille", "Lyon", "Toulouse", "Nice"] },
+        { name: "Côte d'Ivoire", iso: "CI", code: "+225", cities: ["Abidjan", "Bouaké", "Yamoussoukro", "Daloa", "Korhogo"] },
+        { name: "Cameroun", iso: "CM", code: "+237", cities: ["Yaoundé", "Douala", "Bafoussam", "Garoua", "Bamenda"] },
+        { name: "Sénégal", iso: "SN", code: "+221", cities: ["Dakar", "Touba", "Thiès", "Saint-Louis", "Kaolack"] },
+        { name: "Gabon", iso: "GA", code: "+241", cities: ["Libreville", "Port-Gentil", "Franceville", "Oyem", "Moanda"] },
+        { name: "Togo", iso: "TG", code: "+228", cities: ["Lomé", "Sokodé", "Kara", "Atakpamé", "Kpalimé"] },
+        { name: "Bénin", iso: "BJ", code: "+229", cities: ["Cotonou", "Porto-Novo", "Parakou", "Abomey-Calavi", "Djougou"] },
+        { name: "Mali", iso: "ML", code: "+223", cities: ["Bamako", "Sikasso", "Mopti", "Ségou", "Kayes"] },
+        { name: "Burkina Faso", iso: "BF", code: "+226", cities: ["Ouagadougou", "Bobo-Dioulasso", "Koudougou", "Banfora", "Ouahigouya"] },
+        { name: "Rwanda", iso: "RW", code: "+250", cities: ["Kigali", "Butare", "Gisenyi", "Ruhengeri", "Byumba"] },
+        { name: "Burundi", iso: "BI", code: "+257", cities: ["Bujumbura", "Gitega", "Ngozi", "Muyinga", "Rutana"] },
+        { name: "Belgique", iso: "BE", code: "+32", cities: ["Bruxelles", "Anvers", "Gand", "Liège", "Charleroi"] },
+        { name: "Canada", iso: "CA", code: "+1", cities: ["Montréal", "Toronto", "Ottawa", "Vancouver", "Québec"] },
+        { name: "Algérie", iso: "DZ", code: "+213", cities: ["Alger", "Oran", "Constantine", "Annaba", "Blida"] },
+        { name: "Maroc", iso: "MA", code: "+212", cities: ["Casablanca", "Rabat", "Marrakech", "Fès", "Tanger"] },
+        { name: "Tunisie", iso: "TN", code: "+216", cities: ["Tunis", "Sfax", "Sousse", "Bizerte", "Gabès"] },
+        { name: "Afrique du Sud", iso: "ZA", code: "+27", cities: ["Johannesburg", "Cape Town", "Durban", "Pretoria", "Gqeberha"] },
+        { name: "Nigéria", iso: "NG", code: "+234", cities: ["Lagos", "Abuja", "Kano", "Ibadan", "Port Harcourt"] },
+        { name: "Kenya", iso: "KE", code: "+254", cities: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret"] },
+        { name: "Angola", iso: "AO", code: "+244", cities: ["Luanda", "Huambo", "Lobito", "Benguela", "Lubango"] },
+        { name: "Allemagne", iso: "DE", code: "+49", cities: ["Berlin", "Hambourg", "Munich", "Cologne", "Francfort"] },
+        { name: "Espagne", iso: "ES", code: "+34", cities: ["Madrid", "Barcelone", "Valence", "Séville", "Bilbao"] },
+        { name: "Italie", iso: "IT", code: "+39", cities: ["Rome", "Milan", "Naples", "Turin", "Florence"] },
+        { name: "Royaume-Uni", iso: "GB", code: "+44", cities: ["Londres", "Manchester", "Birmingham", "Liverpool", "Glasgow"] },
+        { name: "États-Unis", iso: "US", code: "+1", cities: ["New York", "Los Angeles", "Chicago", "Houston", "Miami"] },
+        { name: "Chine", iso: "CN", code: "+86", cities: ["Pékin", "Shanghai", "Guangzhou", "Shenzhen", "Chengdu"] },
+        { name: "Inde", iso: "IN", code: "+91", cities: ["New Delhi", "Mumbai", "Bangalore", "Chennai", "Hyderabad"] },
+        { name: "Brésil", iso: "BR", code: "+55", cities: ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Fortaleza"] }
     ];
 
+    function buildLocalFlagDataUri(iso) {
+        const code = String(iso || "CD").toUpperCase().slice(0, 2);
+        const svg =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="86" height="58" viewBox="0 0 86 58">' +
+                '<rect width="86" height="58" rx="6" fill="#145a86"/>' +
+                '<rect x="4" y="4" width="78" height="50" rx="4" fill="#0b4d72" stroke="#ffd54f" stroke-width="2"/>' +
+                '<text x="43" y="36" text-anchor="middle" fill="#ffd54f" font-family="Poppins, sans-serif" font-size="22" font-weight="700">' + code + '</text>' +
+            '</svg>';
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
 
-    /* =========================================================
-       PAYS
-    ========================================================= */
+    function setFlagIso(iso, label) {
+        if (!flagImg) return;
+        flagImg.src = buildLocalFlagDataUri(iso);
+        flagImg.alt = label || ("Drapeau " + iso);
+    }
 
     function populateCountries() {
-
         pays.innerHTML = "";
-
-        const option =
-            document.createElement("option");
-
+        const option = document.createElement("option");
         option.value = "";
-        option.textContent =
-            "Sélectionnez votre pays";
+        option.textContent = "Sélectionnez votre pays";
         option.disabled = true;
         option.selected = true;
-
         pays.appendChild(option);
 
-
         countries.forEach(country => {
-
-            const item =
-                document.createElement("option");
-
-            item.value =
-                country.name;
-
-            item.textContent =
-                country.name;
-
-            item.dataset.iso =
-                country.iso;
-
-            item.dataset.code =
-                country.code;
-
+            const item = document.createElement("option");
+            item.value = country.name;
+            item.textContent = country.name;
+            item.dataset.iso = country.iso;
+            item.dataset.code = country.code;
             pays.appendChild(item);
-
         });
-
     }
-
-
-    /* =========================================================
-       VILLES
-    ========================================================= */
 
     function populateCities(country) {
-
         ville.innerHTML = "";
-
-
-        if (!country) {
-
-            const option =
-                document.createElement("option");
-
-            option.value = "";
-            option.textContent =
-                "Sélectionnez d'abord un pays";
-            option.disabled = true;
-            option.selected = true;
-
-            ville.appendChild(option);
-
-            return;
-        }
-
-
-        const placeholder =
-            document.createElement("option");
-
+        const placeholder = document.createElement("option");
         placeholder.value = "";
-        placeholder.textContent =
-            "Sélectionnez votre ville";
+        placeholder.textContent = country ? "Sélectionnez votre ville" : "Sélectionnez d'abord un pays";
         placeholder.disabled = true;
         placeholder.selected = true;
-
         ville.appendChild(placeholder);
 
+        if (!country) return;
 
         country.cities.forEach(city => {
-
-            const option =
-                document.createElement("option");
-
+            const option = document.createElement("option");
             option.value = city;
             option.textContent = city;
-
             ville.appendChild(option);
-
         });
-
     }
-
 
     populateCountries();
-
     populateCities(null);
-
     indicatif.value = "+243";
-
-
-    /* =========================================================
-       CHANGEMENT DE PAYS
-    ========================================================= */
-
-    pays.addEventListener(
-        "change",
-        function () {
-
-            const country =
-                countries.find(
-                    item =>
-                        item.name === pays.value
-                );
-
-
-            if (!country) {
-
-                indicatif.value = "+243";
-
-                populateCities(null);
-
-                return;
-            }
-
-
-            indicatif.value =
-                country.code;
-
-
-            populateCities(country);
-
-
-            const flag =
-                document.getElementById(
-                    "drapeauPays"
-                );
-
-
-            if (flag) {
-
-                flag.src =
-                    "https://flagcdn.com/w160/" +
-                    country.iso +
-                    ".png";
-
-                flag.alt =
-                    "Drapeau " +
-                    country.name;
-
-            }
-
-        }
-    );
-
-
-    /* =========================================================
-       PHOTO
-    ========================================================= */
-
-    photo.addEventListener(
-        "change",
-        function () {
-
-            const file =
-                photo.files &&
-                photo.files[0];
-
-
-            if (!file) {
-
-                previewPhoto.src =
-                    "images/user.png";
-
-                return;
-            }
-
-
-            if (
-                !file.type.startsWith(
-                    "image/"
-                )
-            ) {
-
-                photo.value = "";
-
-                previewPhoto.src =
-                    "images/user.png";
-
-                showToast(
-                    "Veuillez sélectionner une image valide.",
-                    "error"
-                );
-
-                return;
-            }
-
-
-            if (
-                file.size >
-                2 * 1024 * 1024
-            ) {
-
-                photo.value = "";
-
-                previewPhoto.src =
-                    "images/user.png";
-
-                showToast(
-                    "La photo ne doit pas dépasser 2 Mo.",
-                    "error"
-                );
-
-                return;
-            }
-
-
-            const reader =
-                new FileReader();
-
-
-            reader.onload =
-                function (event) {
-
-                    previewPhoto.src =
-                        event.target.result;
-
-                };
-
-
-            reader.onerror =
-                function () {
-
-                    showToast(
-                        "Impossible de lire la photo.",
-                        "error"
-                    );
-
-                };
-
-
-            reader.readAsDataURL(file);
-
-        }
-    );
-
-
-    /* =========================================================
-       TOAST
-    ========================================================= */
-
-    let toastTimer = null;
-
-
-    function showToast(
-        message,
-        type = "info"
-    ) {
-
-        const toast =
-            document.getElementById(
-                "bmjToast"
-            );
-
-        const icon =
-            document.getElementById(
-                "bmjToastIcon"
-            );
-
-        const text =
-            document.getElementById(
-                "bmjToastText"
-            );
-
-
-        if (!toast || !icon || !text) {
-
-            alert(message);
-
+    setFlagIso("CD", "Drapeau République Démocratique du Congo");
+
+    pays.addEventListener("change", function () {
+        const country = countries.find(item => item.name === pays.value);
+        if (!country) {
+            indicatif.value = "+243";
+            populateCities(null);
+            setFlagIso("CD", "Drapeau du pays");
             return;
         }
+        indicatif.value = country.code;
+        populateCities(country);
+        setFlagIso(country.iso, "Drapeau " + country.name);
+    });
 
-
-        text.textContent =
-            message;
-
-
+    let toastTimer = null;
+    function showToast(message, type = "info") {
+        const toast = document.getElementById("bmjToast");
+        const icon = document.getElementById("bmjToastIcon");
+        const text = document.getElementById("bmjToastText");
+        if (!toast || !icon || !text) {
+            alert(message);
+            return;
+        }
+        text.textContent = message;
         if (type === "success") {
-
-            icon.innerHTML =
-                '<i class="fa-solid fa-circle-check"></i>';
-
-            toast.style.borderLeftColor =
-                "#16a34a";
-
-            icon.style.color =
-                "#16a34a";
-
-            icon.style.background =
-                "#ecfdf5";
-
+            icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            toast.style.borderLeftColor = "#16a34a";
+            icon.style.color = "#16a34a";
+            icon.style.background = "#ecfdf5";
+        } else if (type === "error") {
+            icon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+            toast.style.borderLeftColor = "#dc2626";
+            icon.style.color = "#dc2626";
+            icon.style.background = "#fef2f2";
+        } else {
+            icon.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
+            toast.style.borderLeftColor = "#145a86";
+            icon.style.color = "#145a86";
+            icon.style.background = "#e8f4fb";
         }
-
-        else if (type === "error") {
-
-            icon.innerHTML =
-                '<i class="fa-solid fa-circle-exclamation"></i>';
-
-            toast.style.borderLeftColor =
-                "#dc2626";
-
-            icon.style.color =
-                "#dc2626";
-
-            icon.style.background =
-                "#fef2f2";
-
-        }
-
-        else {
-
-            icon.innerHTML =
-                '<i class="fa-solid fa-circle-info"></i>';
-
-            toast.style.borderLeftColor =
-                "#145a86";
-
-            icon.style.color =
-                "#145a86";
-
-            icon.style.background =
-                "#e8f4fb";
-
-        }
-
-
         toast.classList.add("show");
-
-
         clearTimeout(toastTimer);
-
-
-        toastTimer =
-            setTimeout(
-                function () {
-
-                    toast.classList.remove(
-                        "show"
-                    );
-
-                },
-                4500
-            );
-
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
     }
-
-
-    /* =========================================================
-       ESCAPE HTML
-    ========================================================= */
 
     function escapeHtml(value) {
-
         return String(value ?? "")
-            .replace(
-                /&/g,
-                "&amp;"
-            )
-            .replace(
-                /</g,
-                "&lt;"
-            )
-            .replace(
-                />/g,
-                "&gt;"
-            )
-            .replace(
-                /"/g,
-                "&quot;"
-            )
-            .replace(
-                /'/g,
-                "&#039;"
-            );
-
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 
-
-    /* =========================================================
-       VALIDATION
-    ========================================================= */
+    photo.addEventListener("change", function () {
+        const file = photo.files && photo.files[0];
+        if (!file) {
+            previewPhoto.src = "images/user.png";
+            return;
+        }
+        if (!file.type.startsWith("image/")) {
+            photo.value = "";
+            previewPhoto.src = "images/user.png";
+            showToast("Veuillez sélectionner une image valide.", "error");
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            photo.value = "";
+            previewPhoto.src = "images/user.png";
+            showToast("La photo ne doit pas dépasser 2 Mo.", "error");
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = event => { previewPhoto.src = event.target.result; };
+        reader.onerror = () => showToast("Impossible de lire la photo.", "error");
+        reader.readAsDataURL(file);
+    });
 
     function validateForm() {
-
-        const nameValue =
-            nom.value.trim();
-
-        const emailValue =
-            email.value.trim();
-
-        const phoneValue =
-            telephone.value.trim();
-
-        const passwordValue =
-            password.value;
-
-        const confirmValue =
-            confirmPassword.value;
-
-
-        if (
-            nameValue.length < 2
-        ) {
-
-            showToast(
-                "Veuillez entrer votre nom complet.",
-                "error"
-            );
-
-            nom.focus();
-
-            return false;
-        }
-
-
-        if (!sexe.value) {
-
-            showToast(
-                "Veuillez sélectionner votre sexe.",
-                "error"
-            );
-
-            sexe.focus();
-
-            return false;
-        }
-
-
-        if (!pays.value) {
-
-            showToast(
-                "Veuillez sélectionner votre pays.",
-                "error"
-            );
-
-            pays.focus();
-
-            return false;
-        }
-
-
-        if (!ville.value) {
-
-            showToast(
-                "Veuillez sélectionner votre ville.",
-                "error"
-            );
-
-            ville.focus();
-
-            return false;
-        }
-
-
-        const emailRegex =
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-
-        if (
-            !emailRegex.test(
-                emailValue
-            )
-        ) {
-
-            showToast(
-                "Veuillez entrer une adresse email valide.",
-                "error"
-            );
-
-            email.focus();
-
-            return false;
-        }
-
-
-        if (
-            phoneValue.length < 6
-        ) {
-
-            showToast(
-                "Veuillez entrer un numéro de téléphone valide.",
-                "error"
-            );
-
-            telephone.focus();
-
-            return false;
-        }
-
-
-        if (!domaine.value) {
-
-            showToast(
-                "Veuillez sélectionner votre domaine de formation.",
-                "error"
-            );
-
-            domaine.focus();
-
-            return false;
-        }
-
-
-        if (!niveau.value) {
-
-            showToast(
-                "Veuillez sélectionner votre niveau.",
-                "error"
-            );
-
-            niveau.focus();
-
-            return false;
-        }
-
-
-        if (
-            passwordValue.length < 6
-        ) {
-
-            showToast(
-                "Le mot de passe doit contenir au moins 6 caractères.",
-                "error"
-            );
-
-            password.focus();
-
-            return false;
-        }
-
-
-        if (
-            passwordValue !==
-            confirmValue
-        ) {
-
-            showToast(
-                "Les deux mots de passe ne correspondent pas.",
-                "error"
-            );
-
-            confirmPassword.focus();
-
-            return false;
-        }
-
-
-        if (
-            !conditions.checked
-        ) {
-
-            showToast(
-                "Vous devez accepter les conditions d'utilisation.",
-                "error"
-            );
-
-            conditions.focus();
-
-            return false;
-        }
-
-
+        const nameValue = nom.value.trim();
+        const emailValue = email.value.trim().toLowerCase();
+        const phoneValue = telephone.value.trim();
+        const passwordValue = password.value;
+        const confirmValue = confirmPassword.value;
+
+        if (nameValue.length < 2) { showToast("Veuillez entrer votre nom complet.", "error"); nom.focus(); return false; }
+        if (!sexe.value) { showToast("Veuillez sélectionner votre sexe.", "error"); sexe.focus(); return false; }
+        if (!pays.value) { showToast("Veuillez sélectionner votre pays.", "error"); pays.focus(); return false; }
+        if (!ville.value) { showToast("Veuillez sélectionner votre ville.", "error"); ville.focus(); return false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) { showToast("Veuillez entrer une adresse email valide.", "error"); email.focus(); return false; }
+        if (phoneValue.length < 6) { showToast("Veuillez entrer un numéro de téléphone valide.", "error"); telephone.focus(); return false; }
+        if (!domaine.value) { showToast("Veuillez sélectionner votre domaine de formation.", "error"); domaine.focus(); return false; }
+        if (!niveau.value) { showToast("Veuillez sélectionner votre niveau.", "error"); niveau.focus(); return false; }
+        if (passwordValue.length < 6) { showToast("Le mot de passe doit contenir au moins 6 caractères.", "error"); password.focus(); return false; }
+        if (passwordValue !== confirmValue) { showToast("Les deux mots de passe ne correspondent pas.", "error"); confirmPassword.focus(); return false; }
+        if (!conditions.checked) { showToast("Vous devez accepter les conditions d'utilisation.", "error"); conditions.focus(); return false; }
         return true;
-
     }
-
-
-    /* =========================================================
-       MODAL
-    ========================================================= */
 
     function openModal() {
-
         confirmationText.innerHTML =
-
-            "Vous êtes sur le point de créer votre compte " +
-            "<strong>BMJ SERVICE</strong>.<br><br>" +
-
-            "<strong>Nom :</strong> " +
-            escapeHtml(
-                nom.value.trim()
-            ) +
-
-            "<br>" +
-
-            "<strong>Email :</strong> " +
-            escapeHtml(
-                email.value.trim()
-            ) +
-
-            "<br>" +
-
-            "<strong>Téléphone :</strong> " +
-            escapeHtml(
-                (
-                    indicatif.value.trim() +
-                    " " +
-                    telephone.value.trim()
-                ).trim()
-            ) +
-
-            "<br>" +
-
-            "<strong>Pays :</strong> " +
-            escapeHtml(
-                pays.value
-            ) +
-
-            "<br>" +
-
-            "<strong>Ville :</strong> " +
-            escapeHtml(
-                ville.value
-            ) +
-
-            "<br>" +
-
-            "<strong>Domaine :</strong> " +
-            escapeHtml(
-                domaine.value
-            ) +
-
-            "<br>" +
-
-            "<strong>Niveau :</strong> " +
-            escapeHtml(
-                niveau.value
-            );
-
-
-        confirmationModal.classList.add(
-            "active"
-        );
-
+            "Vous êtes sur le point de créer votre compte <strong>BMJ SERVICE</strong> (en local).<br><br>" +
+            "<strong>Nom :</strong> " + escapeHtml(nom.value.trim()) + "<br>" +
+            "<strong>Email :</strong> " + escapeHtml(email.value.trim().toLowerCase()) + "<br>" +
+            "<strong>Téléphone :</strong> " + escapeHtml((indicatif.value.trim() + " " + telephone.value.trim()).trim()) + "<br>" +
+            "<strong>Pays :</strong> " + escapeHtml(pays.value) + "<br>" +
+            "<strong>Ville :</strong> " + escapeHtml(ville.value) + "<br>" +
+            "<strong>Domaine :</strong> " + escapeHtml(domaine.value) + "<br>" +
+            "<strong>Niveau :</strong> " + escapeHtml(niveau.value);
+        confirmationModal.classList.add("active");
     }
-
 
     function closeModal() {
-
-        confirmationModal.classList.remove(
-            "active"
-        );
-
+        confirmationModal.classList.remove("active");
     }
 
+    cancelRegistration.addEventListener("click", closeModal);
+    confirmationModal.addEventListener("click", event => {
+        if (event.target === confirmationModal) closeModal();
+    });
 
-    cancelRegistration.addEventListener(
-        "click",
-        closeModal
-    );
-
-
-    confirmationModal.addEventListener(
-        "click",
-        function (event) {
-
-            if (
-                event.target ===
-                confirmationModal
-            ) {
-
-                closeModal();
-
-            }
-
+    function getUsersList() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
         }
-    );
-
-
-    /* =========================================================
-       PHOTO → BASE64
-    ========================================================= */
-
-    function getPhotoData() {
-
-        return new Promise(
-            function (
-                resolve,
-                reject
-            ) {
-
-                const file =
-                    photo.files &&
-                    photo.files[0];
-
-
-                if (!file) {
-
-                    resolve(null);
-
-                    return;
-                }
-
-
-                if (
-                    file.size >
-                    2 * 1024 * 1024
-                ) {
-
-                    reject(
-                        new Error(
-                            "La photo dépasse la limite de 2 Mo."
-                        )
-                    );
-
-                    return;
-                }
-
-
-                const reader =
-                    new FileReader();
-
-
-                reader.onload =
-                    function () {
-
-                        resolve(
-                            reader.result
-                        );
-
-                    };
-
-
-                reader.onerror =
-                    function () {
-
-                        reject(
-                            new Error(
-                                "Impossible de lire la photo."
-                            )
-                        );
-
-                    };
-
-
-                reader.readAsDataURL(file);
-
-            }
-        );
-
     }
 
+    function registerLocally() {
+        const cleanEmail = email.value.trim().toLowerCase();
+        const users = getUsersList();
 
-    /* =========================================================
-       CREATION DU PAYLOAD
-    ========================================================= */
-
-    function buildRegistrationPayload(
-        photoData
-    ) {
+        const exists = users.some(u => String(u.email || "").toLowerCase() === cleanEmail);
+        if (exists) {
+            throw new Error("Cette adresse email est déjà utilisée en local.");
+        }
 
         const dialCode = indicatif.value.trim();
         const rawPhone = telephone.value.trim();
-        const fullPhone = rawPhone.startsWith("+")
-            ? rawPhone
-            : (dialCode + rawPhone).trim();
+        const fullPhone = rawPhone.startsWith("+") ? rawPhone : (dialCode + rawPhone).trim();
+        const id = "local_" + Date.now();
 
-        return {
-
-            nom:
-                nom.value.trim(),
-
-            sexe:
-                sexe.value.trim(),
-
-            email:
-                email.value
-                    .trim()
-                    .toLowerCase(),
-
-            indicatif:
-                dialCode,
-
-            telephone:
-                fullPhone,
-
-            domaine:
-                domaine.value.trim(),
-
-            pays:
-                pays.value.trim(),
-
-            ville:
-                ville.value.trim(),
-
-            niveau:
-                niveau.value.trim(),
-
-            password:
-                password.value,
-
-            photo:
-                photoData
-
+        const record = {
+            id: id,
+            id_bmj: "BMJ-" + String(Date.now()).slice(-6),
+            nom: nom.value.trim(),
+            sexe: sexe.value.trim(),
+            email: cleanEmail,
+            password: password.value,
+            indicatif: dialCode,
+            telephone: fullPhone,
+            domaine: domaine.value.trim(),
+            pays: pays.value.trim(),
+            ville: ville.value.trim(),
+            niveau: niveau.value.trim(),
+            photo: previewPhoto.src || "images/user.png",
+            role: "user",
+            premium: false,
+            is_premium: false,
+            blocked: false,
+            is_blocked: false,
+            progression: 0,
+            progressions: {},
+            certificats: 0,
+            created_at: new Date().toISOString()
         };
 
+        users.push(record);
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+
+        const safeUser = Object.assign({}, record);
+        delete safeUser.password;
+
+        const session = {
+            authenticated: true,
+            connected: true,
+            mode: "local",
+            user: safeUser,
+            id: safeUser.id,
+            id_bmj: safeUser.id_bmj,
+            nom: safeUser.nom,
+            email: safeUser.email,
+            progression: 0,
+            is_premium: false,
+            login_at: new Date().toISOString()
+        };
+
+        localStorage.setItem("bmj_session", JSON.stringify(session));
+        localStorage.setItem("bmj_current_user", JSON.stringify(safeUser));
+        localStorage.setItem("bmj_user", JSON.stringify(safeUser));
+        localStorage.setItem("bmj_user_id", String(safeUser.id));
+
+        return safeUser;
     }
 
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!validateForm()) return;
+        openModal();
+    });
 
-    /* =========================================================
-       CONNEXION DE SECOURS
-    ========================================================= */
+    confirmRegistration.addEventListener("click", function () {
+        closeModal();
+        if (btnInscription.disabled) return;
 
-    async function recoverRegistration() {
-
-        console.warn(
-            "BMJ SERVICE : tentative de récupération du compte..."
-        );
-
-
-        const recoveryController =
-            new AbortController();
-
-
-        const recoveryTimeout =
-            setTimeout(
-                function () {
-
-                    recoveryController.abort();
-
-                },
-                15000
-            );
-
+        btnInscription.disabled = true;
+        const oldHtml = btnInscription.innerHTML;
+        btnInscription.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Création du compte...</span>';
 
         try {
-
-            const response =
-                await fetch(
-                    CONNEXION_URL,
-                    {
-
-                        method: "POST",
-
-                        headers: {
-
-                            "Content-Type":
-                                "application/json",
-
-                            "Accept":
-                                "application/json"
-
-                        },
-
-                        body:
-                            JSON.stringify({
-
-                                email:
-                                    email.value
-                                        .trim()
-                                        .toLowerCase(),
-
-                                password:
-                                    password.value
-
-                            }),
-
-                        signal:
-                            recoveryController.signal
-
-                    }
-                );
-
-
-            const text =
-                await response.text();
-
-
-            let data = {};
-
-
-            if (text.trim()) {
-
-                try {
-
-                    data =
-                        JSON.parse(text);
-
-                }
-
-                catch (_) {
-
-                    data = {
-                        message: text
-                    };
-
-                }
-
-            }
-
-
-            if (
-                response.ok &&
-                data.success !== false &&
-                (
-                    data.user ||
-                    data.utilisateur ||
-                    data.id
-                )
-            ) {
-
-                console.log(
-                    "BMJ SERVICE : compte récupéré avec succès."
-                );
-
-
-                return data;
-
-            }
-
-
-            return null;
-
+            registerLocally();
+            showToast("Inscription locale réussie. Redirection...", "success");
+            setTimeout(() => window.location.replace(DASHBOARD_URL), 700);
+        } catch (err) {
+            showToast(err.message || "Impossible de créer le compte en local.", "error");
+            btnInscription.disabled = false;
+            btnInscription.innerHTML = oldHtml;
         }
-
-        catch (error) {
-
-            console.warn(
-                "BMJ SERVICE : récupération impossible :",
-                error
-            );
-
-            return null;
-
-        }
-
-        finally {
-
-            clearTimeout(
-                recoveryTimeout
-            );
-
-        }
-
-    }
-
-
-    /* =========================================================
-       INSCRIPTION SERVEUR
-    ========================================================= */
-
-    async function registerOnServer() {
-
-        const photoData =
-            await getPhotoData();
-
-
-        const payload =
-            buildRegistrationPayload(
-                photoData
-            );
-
-
-        const controller =
-            new AbortController();
-
-
-        const timeout =
-            setTimeout(
-                function () {
-
-                    controller.abort();
-
-                },
-                45000
-            );
-
-
-        let response;
-
-
-        try {
-
-            response =
-                await fetch(
-                    INSCRIPTION_URL,
-                    {
-
-                        method: "POST",
-
-                        headers: {
-
-                            "Content-Type":
-                                "application/json",
-
-                            "Accept":
-                                "application/json"
-
-                        },
-
-                        body:
-                            JSON.stringify(
-                                payload
-                            ),
-
-                        signal:
-                            controller.signal
-
-                    }
-                );
-
-        }
-
-        catch (error) {
-
-            clearTimeout(timeout);
-
-
-            console.error(
-                "BMJ SERVICE — erreur réseau :",
-                error
-            );
-
-
-            const recovered =
-                await recoverRegistration();
-
-
-            if (recovered) {
-
-                return recovered;
-
-            }
-
-
-            if (
-                error.name ===
-                "AbortError"
-            ) {
-
-                throw new Error(
-                    "Le serveur BMJ SERVICE met trop de temps à répondre. Le compte n'a pas pu être confirmé."
-                );
-
-            }
-
-
-            throw new Error(
-                "Impossible de communiquer avec le serveur BMJ SERVICE."
-            );
-
-        }
-
-
-        clearTimeout(timeout);
-
-
-        const rawText =
-            await response.text();
-
-
-        let data = {};
-
-
-        if (
-            rawText.trim()
-        ) {
-
-            try {
-
-                data =
-                    JSON.parse(
-                        rawText
-                    );
-
-            }
-
-            catch (error) {
-
-                console.warn(
-                    "BMJ SERVICE — réponse non JSON :",
-                    rawText
-                );
-
-                data = {
-
-                    message:
-                        rawText
-
-                };
-
-            }
-
-        }
-
-
-        if (
-            response.status === 409
-        ) {
-
-            throw new Error(
-                data.message ||
-                "Cette adresse email est déjà utilisée."
-            );
-
-        }
-
-
-        if (
-            response.status === 400
-        ) {
-
-            throw new Error(
-                data.message ||
-                "Les informations envoyées sont invalides."
-            );
-
-        }
-
-
-        if (
-            response.status === 401 ||
-            response.status === 403
-        ) {
-
-            throw new Error(
-                data.message ||
-                "Le serveur refuse cette inscription."
-            );
-
-        }
-
-
-        if (
-            response.status >= 500
-        ) {
-
-            const recovered =
-                await recoverRegistration();
-
-
-            if (recovered) {
-
-                return recovered;
-
-            }
-
-
-            throw new Error(
-                data.message ||
-                "Le serveur BMJ SERVICE a rencontré une erreur interne."
-            );
-
-        }
-
-
-        if (
-            !response.ok
-        ) {
-
-            throw new Error(
-                data.message ||
-                "L'inscription n'a pas pu être effectuée."
-            );
-
-        }
-
-
-        if (
-            data.success === false
-        ) {
-
-            throw new Error(
-                data.message ||
-                "Le serveur a refusé l'inscription."
-            );
-
-        }
-
-
-        return data;
-
-    }
-
-
-    /* =========================================================
-       SAUVEGARDE UTILISATEUR
-    ========================================================= */
-
-    function saveCurrentUser(
-        serverData
-    ) {
-
-        let user =
-            serverData?.user ||
-            serverData?.utilisateur ||
-            null;
-
-
-        if (
-            !user &&
-            serverData?.id
-        ) {
-
-            user =
-                serverData;
-
-        }
-
-
-        if (!user) {
-
-            user = {
-
-                nom:
-                    nom.value.trim(),
-
-                sexe:
-                    sexe.value.trim(),
-
-                email:
-                    email.value
-                        .trim()
-                        .toLowerCase(),
-
-                telephone:
-                    (
-                        indicatif.value.trim() +
-                        telephone.value.trim()
-                    ).trim(),
-
-                domaine:
-                    domaine.value.trim(),
-
-                pays:
-                    pays.value.trim(),
-
-                ville:
-                    ville.value.trim(),
-
-                niveau:
-                    niveau.value.trim(),
-
-                photo:
-                    previewPhoto.src,
-
-                role:
-                    "user",
-
-                premium:
-                    false,
-
-                is_premium:
-                    false,
-
-                blocked:
-                    false,
-
-                is_blocked:
-                    false,
-
-                progression:
-                    0,
-
-                certificats:
-                    0
-
-            };
-
-        }
-
-
-        delete user.password;
-        delete user.mot_de_passe;
-        delete user.password_hash;
-
-
-        user.nom =
-            user.nom ||
-            nom.value.trim();
-
-
-        user.sexe =
-            user.sexe ||
-            sexe.value.trim();
-
-
-        user.email =
-            user.email ||
-            email.value
-                .trim()
-                .toLowerCase();
-
-
-        user.telephone =
-            user.telephone ||
-            (
-                indicatif.value.trim() +
-                telephone.value.trim()
-            ).trim();
-
-
-        user.domaine =
-            user.domaine ||
-            domaine.value.trim();
-
-
-        user.pays =
-            user.pays ||
-            pays.value.trim();
-
-
-        user.ville =
-            user.ville ||
-            ville.value.trim();
-
-
-        user.niveau =
-            user.niveau ||
-            niveau.value.trim();
-
-
-        user.photo =
-            user.photo ||
-            previewPhoto.src;
-
-
-        user.is_premium =
-            Boolean(
-                user.is_premium ||
-                user.premium
-            );
-
-
-        user.is_blocked =
-            Boolean(
-                user.is_blocked ||
-                user.blocked
-            );
-
-
-        user.premium =
-            user.is_premium;
-
-
-        user.blocked =
-            user.is_blocked;
-
-
-        user.role =
-            user.role ||
-            "user";
-
-
-        user.progression =
-            Number(
-                user.progression || 0
-            );
-
-
-        try {
-
-            const session = {
-                authenticated: true,
-                connected: true,
-                user,
-                id: user.id,
-                nom: user.nom,
-                email: user.email,
-                progression: user.progression,
-                is_premium: user.is_premium,
-                login_at: new Date().toISOString()
-            };
-
-            localStorage.setItem(
-                "bmj_session",
-                JSON.stringify(session)
-            );
-
-            localStorage.setItem(
-                "bmj_current_user",
-                JSON.stringify(user)
-            );
-
-            localStorage.setItem(
-                "bmj_user",
-                JSON.stringify(user)
-            );
-
-            if (user.id !== undefined && user.id !== null) {
-                localStorage.setItem(
-                    "bmj_user_id",
-                    String(user.id)
-                );
-            }
-
-        }
-
-        catch (error) {
-
-            console.warn(
-                "Impossible de sauvegarder la session utilisateur.",
-                error
-            );
-
-        }
-
-
-        try {
-
-            const oldList =
-                JSON.parse(
-                    localStorage.getItem(
-                        "bmj_users_list"
-                    ) || "[]"
-                );
-
-
-            if (
-                Array.isArray(oldList)
-            ) {
-
-                const index =
-                    oldList.findIndex(
-                        item =>
-                            String(
-                                item.email || ""
-                            )
-                            .toLowerCase()
-                            ===
-                            String(
-                                user.email || ""
-                            )
-                            .toLowerCase()
-                    );
-
-
-                if (
-                    index >= 0
-                ) {
-
-                    oldList[index] =
-                        user;
-
-                }
-
-                else {
-
-                    oldList.push(
-                        user
-                    );
-
-                }
-
-
-                localStorage.setItem(
-                    "bmj_users_list",
-                    JSON.stringify(
-                        oldList
-                    )
-                );
-
-            }
-
-        }
-
-        catch (error) {
-
-            console.warn(
-                "Impossible de mettre à jour bmj_users_list.",
-                error
-            );
-
-        }
-
-
-        return user;
-
-    }
-
-
-    /* =========================================================
-       SUBMIT
-    ========================================================= */
-
-    form.addEventListener(
-        "submit",
-        function (event) {
-
-            event.preventDefault();
-
-
-            if (
-                !validateForm()
-            ) {
-
-                return;
-
-            }
-
-
-            openModal();
-
-        }
-    );
-
-
-    /* =========================================================
-       CONFIRMATION
-    ========================================================= */
-
-    confirmRegistration.addEventListener(
-        "click",
-        async function () {
-
-            closeModal();
-
-
-            if (
-                btnInscription.disabled
-            ) {
-
-                return;
-
-            }
-
-
-            btnInscription.disabled =
-                true;
-
-
-            const oldButtonHTML =
-                btnInscription.innerHTML;
-
-
-            btnInscription.innerHTML =
-
-                '<i class="fa-solid fa-spinner fa-spin"></i>' +
-                '<span>Création du compte...</span>';
-
-
-            showToast(
-                "Connexion au serveur BMJ SERVICE...",
-                "info"
-            );
-
-
-            try {
-
-                const result =
-                    await registerOnServer();
-
-
-                const user =
-                    saveCurrentUser(
-                        result
-                    );
-
-
-                console.log(
-                    "BMJ SERVICE — compte créé :",
-                    user
-                );
-
-
-                showToast(
-                    "Inscription réussie. Redirection vers votre espace...",
-                    "success"
-                );
-
-
-                setTimeout(
-                    function () {
-
-                        window.location.replace(
-                            "dashboard.html"
-                        );
-
-                    },
-                    900
-                );
-
-            }
-
-            catch (error) {
-
-                console.error(
-                    "BMJ SERVICE — inscription échouée :",
-                    error
-                );
-
-
-                showToast(
-                    error.message ||
-                    "Impossible de terminer l'inscription.",
-                    "error"
-                );
-
-
-                btnInscription.disabled =
-                    false;
-
-
-                btnInscription.innerHTML =
-                    oldButtonHTML;
-
-            }
-
-        }
-    );
-
-
-    /* =========================================================
-       CONFIRMATION MOT DE PASSE
-    ========================================================= */
+    });
 
     function checkPasswords() {
-
-        if (
-            !confirmPassword.value
-        ) {
-
-            confirmPassword.style.borderColor =
-                "";
-
+        if (!confirmPassword.value) {
+            confirmPassword.style.borderColor = "";
             return;
-
         }
-
-
-        if (
-            password.value ===
-            confirmPassword.value
-        ) {
-
-            confirmPassword.style.borderColor =
-                "#16a34a";
-
-        }
-
-        else {
-
-            confirmPassword.style.borderColor =
-                "#dc2626";
-
-        }
-
+        confirmPassword.style.borderColor = password.value === confirmPassword.value ? "#16a34a" : "#dc2626";
     }
 
-
-    confirmPassword.addEventListener(
-        "input",
-        checkPasswords
-    );
-
-
-    password.addEventListener(
-        "input",
-        checkPasswords
-    );
-
-
-    /* =========================================================
-       TELEPHONE
-    ========================================================= */
-
-    telephone.addEventListener(
-        "input",
-        function () {
-
-            telephone.value =
-                telephone.value.replace(
-                    /[^0-9\s\-()]/g,
-                    ""
-                );
-
-        }
-    );
-
-
-    /* =========================================================
-       EMAIL
-    ========================================================= */
-
-    email.addEventListener(
-        "blur",
-        function () {
-
-            email.value =
-                email.value
-                    .trim()
-                    .toLowerCase();
-
-        }
-    );
-
-
-    /* =========================================================
-       TEST SERVEUR
-    ========================================================= */
-
-    async function testServer() {
-
-        const controller =
-            new AbortController();
-
-
-        const timeout =
-            setTimeout(
-                function () {
-
-                    controller.abort();
-
-                },
-                15000
-            );
-
-
-        try {
-
-            const response =
-                await fetch(
-                    HEALTH_URL,
-                    {
-
-                        method: "GET",
-
-                        headers: {
-
-                            "Accept":
-                                "application/json"
-
-                        },
-
-                        signal:
-                            controller.signal
-
-                    }
-                );
-
-
-            if (response.ok) {
-
-                console.log(
-                    "BMJ SERVICE : API accessible."
-                );
-
-            }
-
-        }
-
-        catch (error) {
-
-            console.warn(
-                "BMJ SERVICE — health check impossible :",
-                error
-            );
-
-        }
-
-        finally {
-
-            clearTimeout(
-                timeout
-            );
-
-        }
-
-    }
-
-
-    testServer();
+    confirmPassword.addEventListener("input", checkPasswords);
+    password.addEventListener("input", checkPasswords);
+    telephone.addEventListener("input", () => {
+        telephone.value = telephone.value.replace(/[^0-9\s\-()]/g, "");
+    });
+    email.addEventListener("blur", () => {
+        email.value = email.value.trim().toLowerCase();
+    });
 
 });
 </script>
-
 
 </body>
 
