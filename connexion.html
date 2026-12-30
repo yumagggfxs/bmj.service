@@ -115,7 +115,7 @@
     <script>
         "use strict";
 
-        const API_BASE = "https://back-end-l7pf.onrender.com";
+        const API_BASE = "https://back-end-12027.onrender.com";
         const LOGIN_URL = API_BASE + "/api/connexion";
         const HEALTH_URL = API_BASE + "/api/health";
         const DASHBOARD_URL = "dashboard.html";
@@ -143,6 +143,26 @@
             msg.textContent = "";
             msg.className = "";
             msg.style.display = "none";
+        }
+
+        function openUpdateModal(data) {
+            if (document.getElementById("bmj-system-update-modal")) return;
+            if (data && data.modal_html) {
+                document.body.insertAdjacentHTML("beforeend", data.modal_html);
+                return;
+            }
+            const redirectUrl = (data && data.redirect_url) || "inscription.html";
+            const title = (data && data.title) || "Mise à jour du système";
+            const text = (data && data.message) || "Veuillez créer à nouveau un compte suite aux mises à jour du système BMJ SERVICE.";
+            document.body.insertAdjacentHTML("beforeend", `
+                <div id="bmj-system-update-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px;">
+                    <div style="background:#fff;color:#1e293b;max-width:440px;width:100%;border-radius:16px;padding:28px;text-align:center;font-family:sans-serif;">
+                        <h3 style="margin:0 0 12px;color:#0f172a;">${title}</h3>
+                        <p style="margin:0 0 22px;color:#475569;line-height:1.6;">${text}</p>
+                        <a href="${redirectUrl}" style="display:block;background:#145A86;color:#fff;text-decoration:none;padding:13px;border-radius:10px;font-weight:600;">Créer un nouveau compte</a>
+                    </div>
+                </div>
+            `);
         }
 
         toggle.addEventListener("click", () => {
@@ -215,10 +235,8 @@
                 try { data = raw ? JSON.parse(raw) : null; } catch (_) {}
 
                 if (!res.ok) {
-                    if (res.status === 403 && data && data.show_update_modal && data.modal_html) {
-                        if (!document.getElementById("bmj-system-update-modal")) {
-                            document.body.insertAdjacentHTML("beforeend", data.modal_html);
-                        }
+                    if (res.status === 403 && data && data.show_update_modal) {
+                        openUpdateModal(data);
                     }
                     throw new Error((data && data.message) || `Erreur HTTP ${res.status}`);
                 }
