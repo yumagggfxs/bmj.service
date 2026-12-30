@@ -1820,7 +1820,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ========================================================= */
 
     const API_BASE =
-        "https://back-end-8i4t.onrender.com";
+        "https://back-end-12027.onrender.com";
 
     const INSCRIPTION_URL =
         API_BASE + "/api/inscription";
@@ -3146,21 +3146,11 @@ document.addEventListener("DOMContentLoaded", function () {
         photoData
     ) {
 
-        const fullPhone =
-            (
-                indicatif.value.trim() +
-                " " +
-                telephone.value.trim()
-            ).trim();
-
-
-        /*
-         * IMPORTANT :
-         *
-         * Tous les champs récupérés ici
-         * correspondent maintenant aux champs
-         * attendus par registerUser() côté serveur.
-         */
+        const dialCode = indicatif.value.trim();
+        const rawPhone = telephone.value.trim();
+        const fullPhone = rawPhone.startsWith("+")
+            ? rawPhone
+            : (dialCode + rawPhone).trim();
 
         return {
 
@@ -3174,6 +3164,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 email.value
                     .trim()
                     .toLowerCase(),
+
+            indicatif:
+                dialCode,
 
             telephone:
                 fullPhone,
@@ -3203,9 +3196,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* =========================================================
        CONNEXION DE SECOURS
-       
-       Si l'inscription a créé l'utilisateur mais que
-       la réponse HTTP a été perdue, on tente de se connecter.
     ========================================================= */
 
     async function recoverRegistration() {
@@ -3358,39 +3348,6 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
 
-        console.log(
-            "========================================"
-        );
-
-        console.log(
-            "BMJ SERVICE — INSCRIPTION SERVEUR"
-        );
-
-        console.log(
-            "POST :",
-            INSCRIPTION_URL
-        );
-
-        console.log(
-            "Payload :",
-            {
-                ...payload,
-
-                password:
-                    "********",
-
-                photo:
-                    payload.photo
-                        ? "[IMAGE BASE64]"
-                        : null
-            }
-        );
-
-        console.log(
-            "========================================"
-        );
-
-
         const controller =
             new AbortController();
 
@@ -3452,16 +3409,6 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
 
-            /*
-             * IMPORTANT :
-             *
-             * Le serveur peut avoir créé le compte
-             * juste avant que la connexion HTTP
-             * soit interrompue.
-             *
-             * On tente donc une récupération.
-             */
-
             const recovered =
                 await recoverRegistration();
 
@@ -3494,10 +3441,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         clearTimeout(timeout);
 
-
-        /* =====================================================
-           LIRE LA REPONSE
-        ===================================================== */
 
         const rawText =
             await response.text();
@@ -3538,17 +3481,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
-        console.log(
-            "BMJ SERVICE — réponse :",
-            response.status,
-            data
-        );
-
-
-        /* =====================================================
-           EMAIL EXISTANT
-        ===================================================== */
-
         if (
             response.status === 409
         ) {
@@ -3561,10 +3493,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
-        /* =====================================================
-           DONNÉES INVALIDES
-        ===================================================== */
-
         if (
             response.status === 400
         ) {
@@ -3576,10 +3504,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-
-        /* =====================================================
-           AUTORISATION
-        ===================================================== */
 
         if (
             response.status === 401 ||
@@ -3594,23 +3518,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
-        /* =====================================================
-           ERREUR SERVEUR
-        ===================================================== */
-
         if (
             response.status >= 500
         ) {
-
-            /*
-             * Si le serveur répond réellement 500,
-             * on tente quand même une récupération.
-             *
-             * Cela protège contre le cas :
-             *
-             * INSERT users réussi
-             * puis erreur user_activity.
-             */
 
             const recovered =
                 await recoverRegistration();
@@ -3631,10 +3541,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
-        /* =====================================================
-           AUTRE ERREUR
-        ===================================================== */
-
         if (
             !response.ok
         ) {
@@ -3647,10 +3553,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
-        /* =====================================================
-           VERIFICATION REPONSE
-        ===================================================== */
-
         if (
             data.success === false
         ) {
@@ -3662,11 +3564,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-
-        /*
-         * Une réponse 200/201 sans success:false
-         * est considérée comme une réussite.
-         */
 
         return data;
 
@@ -3687,11 +3584,6 @@ document.addEventListener("DOMContentLoaded", function () {
             null;
 
 
-        /*
-         * Compatibilité :
-         * serveur retournant directement l'utilisateur.
-         */
-
         if (
             !user &&
             serverData?.id
@@ -3702,12 +3594,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-
-        /*
-         * Si le serveur ne renvoie pas
-         * l'utilisateur complet, création
-         * d'une copie locale de secours.
-         */
 
         if (!user) {
 
@@ -3727,7 +3613,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 telephone:
                     (
                         indicatif.value.trim() +
-                        " " +
                         telephone.value.trim()
                     ).trim(),
 
@@ -3772,18 +3657,10 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
-        /* =====================================================
-           NE JAMAIS CONSERVER LE MOT DE PASSE
-        ===================================================== */
-
         delete user.password;
         delete user.mot_de_passe;
         delete user.password_hash;
 
-
-        /* =====================================================
-           COMPATIBILITE BMJ SERVICE
-        ===================================================== */
 
         user.nom =
             user.nom ||
@@ -3806,7 +3683,6 @@ document.addEventListener("DOMContentLoaded", function () {
             user.telephone ||
             (
                 indicatif.value.trim() +
-                " " +
                 telephone.value.trim()
             ).trim();
 
@@ -3869,36 +3745,53 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
 
-        /* =====================================================
-           SAUVEGARDE SESSION
-        ===================================================== */
-
         try {
+
+            const session = {
+                authenticated: true,
+                connected: true,
+                user,
+                id: user.id,
+                nom: user.nom,
+                email: user.email,
+                progression: user.progression,
+                is_premium: user.is_premium,
+                login_at: new Date().toISOString()
+            };
+
+            localStorage.setItem(
+                "bmj_session",
+                JSON.stringify(session)
+            );
 
             localStorage.setItem(
                 "bmj_current_user",
                 JSON.stringify(user)
             );
 
-            console.log(
-                "BMJ SERVICE : utilisateur sauvegardé."
+            localStorage.setItem(
+                "bmj_user",
+                JSON.stringify(user)
             );
+
+            if (user.id !== undefined && user.id !== null) {
+                localStorage.setItem(
+                    "bmj_user_id",
+                    String(user.id)
+                );
+            }
 
         }
 
         catch (error) {
 
             console.warn(
-                "Impossible de sauvegarder bmj_current_user.",
+                "Impossible de sauvegarder la session utilisateur.",
                 error
             );
 
         }
 
-
-        /* =====================================================
-           LISTE LOCALE
-        ===================================================== */
 
         try {
 
@@ -4041,17 +3934,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             try {
 
-                /*
-                 * INSCRIPTION RÉELLE
-                 */
-
                 const result =
                     await registerOnServer();
 
-
-                /*
-                 * SAUVEGARDE LOCALE
-                 */
 
                 const user =
                     saveCurrentUser(
@@ -4241,55 +4126,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
 
-            const text =
-                await response.text();
-
-
-            let data = {};
-
-
-            try {
-
-                data =
-                    text
-                        ? JSON.parse(text)
-                        : {};
-
-            }
-
-            catch (_) {
-
-                data = {
-
-                    raw:
-                        text
-
-                };
-
-            }
-
-
-            console.log(
-                "BMJ SERVICE — HEALTH :",
-                response.status,
-                data
-            );
-
-
-            if (
-                response.ok
-            ) {
+            if (response.ok) {
 
                 console.log(
                     "BMJ SERVICE : API accessible."
-                );
-
-            }
-
-            else {
-
-                console.warn(
-                    "BMJ SERVICE : API répond avec une erreur."
                 );
 
             }
@@ -4316,43 +4156,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    /* =========================================================
-       TEST AU CHARGEMENT
-    ========================================================= */
-
     testServer();
-
-
-    /* =========================================================
-       DEBUG
-    ========================================================= */
-
-    console.log(
-        "========================================"
-    );
-
-    console.log(
-        "BMJ SERVICE — INSCRIPTION INITIALISÉE"
-    );
-
-    console.log(
-        "API :",
-        API_BASE
-    );
-
-    console.log(
-        "INSCRIPTION :",
-        INSCRIPTION_URL
-    );
-
-    console.log(
-        "CONNEXION :",
-        CONNEXION_URL
-    );
-
-    console.log(
-        "========================================"
-    );
 
 });
 </script>
