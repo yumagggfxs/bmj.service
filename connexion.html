@@ -1,3 +1,4 @@
+il: user.email,
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -112,13 +113,14 @@
         </section>
     </main>
 
-    <script>
-        "use strict";
+    <script type="module">
+        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-        const API_BASE = "https://back-end-12027.onrender.com";
-        const LOGIN_URL = API_BASE + "/api/connexion";
-        const HEALTH_URL = API_BASE + "/api/health";
+        const SUPABASE_URL = "https://budaxxjlgtnqrizgqev.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_zWth0I4_t9q66VX_zDaFzA_zn_QSQpa";
         const DASHBOARD_URL = "dashboard.html";
+
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const form = document.getElementById("loginForm");
         const emailInput = document.getElementById("identifiant");
@@ -130,8 +132,6 @@
         const icon = document.getElementById("passwordIcon");
 
         let busy = false;
-
-        fetch(HEALTH_URL, { cache: "no-store" }).catch(() => {});
 
         function showMsg(text, type = "error") {
             msg.textContent = text;
@@ -147,13 +147,9 @@
 
         function openUpdateModal(data) {
             if (document.getElementById("bmj-system-update-modal")) return;
-            if (data && data.modal_html) {
-                document.body.insertAdjacentHTML("beforeend", data.modal_html);
-                return;
-            }
             const redirectUrl = (data && data.redirect_url) || "inscription.html";
-            const title = (data && data.title) || "Mise à jour du système";
-            const text = (data && data.message) || "Veuillez créer à nouveau un compte suite aux mises à jour du système BMJ SERVICE.";
+            const title = (data && data.title) || "Compte à finaliser";
+            const text = (data && data.message) || "Votre authentification est active mais votre profil BMJ SERVICE est introuvable. Veuillez créer ou compléter votre compte.";
             document.body.insertAdjacentHTML("beforeend", `
                 <div id="bmj-system-update-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px;">
                     <div style="background:#fff;color:#1e293b;max-width:440px;width:100%;border-radius:16px;padding:28px;text-align:center;font-family:sans-serif;">
@@ -179,19 +175,26 @@
             }
         } catch (_) {}
 
-        async function postLogin(payload) {
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 65000);
-            try {
-                return await fetch(LOGIN_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                    body: JSON.stringify(payload),
-                    signal: ctrl.signal
-                });
-            } finally {
-                clearTimeout(timer);
+        async function chargerProfilUsers(authUser) {
+            const byAuth = await supabase
+                .from("users")
+                .select("*")
+                .eq("auth_user_id", authUser.id)
+                .maybeSingle();
+
+            if (!byAuth.error && byAuth.data) return byAuth.data;
+
+            if (authUser.email) {
+                const byEmail = await supabase
+                    .from("users")
+                    .select("*")
+                    .eq("email", authUser.email.toLowerCase())
+                    .maybeSingle();
+
+                if (!byEmail.error && byEmail.data) return byEmail.data;
             }
+
+            return null;
         }
 
         form.addEventListener("submit", async (e) => {
@@ -216,45 +219,51 @@
             busy = true;
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Connexion...`;
-            showMsg("Connexion au serveur...", "info");
+            showMsg("Connexion à Supabase...", "info");
 
             try {
-                const payload = { email, identifiant: email, password };
-                let res;
-                try {
-                    res = await postLogin(payload);
-                } catch (netErr) {
-                    if (netErr.name === "AbortError") throw netErr;
-                    showMsg("Réveil du serveur Render en cours, nouvelle tentative...", "info");
-                    await new Promise((r) => setTimeout(r, 4000));
-                    res = await postLogin(payload);
+                const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (authError || !authData?.user) {
+                    throw new Error(authError?.message || "Identifiants invalides.");
                 }
 
-                const raw = await res.text();
-                let data = null;
-                try { data = raw ? JSON.parse(raw) : null; } catch (_) {}
-
-                if (!res.ok) {
-                    if (res.status === 403 && data && data.show_update_modal) {
-                        openUpdateModal(data);
-                    }
-                    throw new Error((data && data.message) || `Erreur HTTP ${res.status}`);
+                const profil = await chargerProfilUsers(authData.user);
+                if (!profil) {
+                    openUpdateModal({});
+                    throw new Error("Aucun profil trouvé dans la table users pour ce compte.");
                 }
 
-                if (!data || !data.success || !data.user) {
-                    throw new Error((data && data.message) || "Réponse de connexion invalide.");
+                if (profil.is_blocked) {
+                    await supabase.auth.signOut();
+                    throw new Error("Ce compte est bloqué. Contactez le support BMJ SERVICE.");
                 }
 
-                const user = data.user;
+                const token = authData.session?.access_token || null;
+                const user = {
+                    ...profil,
+                    token
+                };
+
                 const session = {
                     authenticated: true,
                     connected: true,
                     user,
                     id: user.id,
-                    nom: user.nom,
-                    email: user.email,
-                    progression: user.progression,
-                    is_premium: user.is_premium,
+                    id_bmj: user.id_bmj || "",
+                    nom: user.nom || "",
+                    email: user.email || email,
+                    domaine: user.domaine || "",
+                    photo: user.photo || "images/user.png",
+                    progression: Number(user.progression) || 0,
+                    progressions: user.progressions || {},
+                    is_premium: Boolean(user.is_premium),
+                    premium: Boolean(user.is_premium),
+                    premium_until: user.premium_until || null,
+                    token,
                     login_at: new Date().toISOString()
                 };
 
@@ -262,6 +271,10 @@
                 localStorage.setItem("bmj_current_user", JSON.stringify(user));
                 localStorage.setItem("bmj_user", JSON.stringify(user));
                 localStorage.setItem("bmj_user_id", String(user.id));
+                if (token) {
+                    localStorage.setItem("bmj_token", token);
+                    localStorage.setItem("token", token);
+                }
 
                 if (rememberInput.checked) {
                     localStorage.setItem("bmj_saved_email", email);
@@ -272,12 +285,7 @@
                 showMsg("Connexion réussie. Redirection...", "success");
                 setTimeout(() => window.location.replace(DASHBOARD_URL), 600);
             } catch (err) {
-                const text = err.name === "AbortError"
-                    ? "Le serveur met trop de temps à répondre. Réessayez dans un instant."
-                    : (err.message === "Failed to fetch"
-                        ? "Impossible de contacter le serveur Render (vérifiez le déploiement ou votre réseau)."
-                        : err.message);
-                showMsg(text, "error");
+                showMsg(err.message || "Erreur de connexion.", "error");
             } finally {
                 busy = false;
                 btn.disabled = false;
