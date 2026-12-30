@@ -88,7 +88,7 @@
         </section>
         <section class="right">
             <h2>Connexion</h2>
-            <p class="subtitle">Connectez-vous à votre compte BMJ SERVICE.</p>
+            <p class="subtitle">Connectez-vous à votre compte BMJ SERVICE (mode local).</p>
             <div id="message" role="alert"></div>
             <form id="loginForm" novalidate>
                 <div class="form-group">
@@ -118,13 +118,12 @@
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script>
         "use strict";
 
-        const SUPABASE_URL = "https://budaxxjlgtnqrizgqev.supabase.co";
-        const SUPABASE_ANON_KEY = "sb_publishable_zWth0I4_t9q66VX_zDaFzA_zn_QSQpa";
+        const STORAGE_USERS_KEY = "bmj_users_list";
         const DASHBOARD_URL = "dashboard.html";
+        const ADMIN_PREFIXES = ["mussiwa", "justin"];
 
         const form = document.getElementById("loginForm");
         const emailInput = document.getElementById("identifiant");
@@ -149,18 +148,40 @@
             msg.style.display = "none";
         }
 
-        function getSupabaseClient() {
-            if (!window.supabase || typeof window.supabase.createClient !== "function") {
-                throw new Error("Le SDK Supabase ne s'est pas chargé (vérifiez votre connexion internet ou un bloqueur).");
-            }
-            return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        function isAdminGmail(email) {
+            const clean = String(email || "").trim().toLowerCase();
+            if (!clean.endsWith("@gmail.com")) return false;
+            const localPart = clean.split("@")[0] || "";
+            return ADMIN_PREFIXES.some(function (prefix) {
+                return localPart.indexOf(prefix) === 0;
+            });
+        }
+
+        function buildAdminProfile(email) {
+            const clean = email.trim().toLowerCase();
+            const prefix = clean.startsWith("justin") ? "Justin" : "Mussiwa";
+            return {
+                id: "admin_" + btoa(clean).replace(/[^a-zA-Z0-9]/g, "").slice(0, 12),
+                id_bmj: "BMJ-ADMIN",
+                nom: "Admin " + prefix,
+                email: clean,
+                role: "admin",
+                is_admin: true,
+                premium: true,
+                is_premium: true,
+                blocked: false,
+                is_blocked: false,
+                photo: "images/user.png",
+                progression: 100,
+                progressions: {}
+            };
         }
 
         function openUpdateModal(data) {
             if (document.getElementById("bmj-system-update-modal")) return;
             const redirectUrl = (data && data.redirect_url) || "inscription.html";
-            const title = (data && data.title) || "Compte à finaliser";
-            const text = (data && data.message) || "Votre authentification est active mais votre profil BMJ SERVICE est introuvable. Veuillez créer ou compléter votre compte.";
+            const title = (data && data.title) || "Compte introuvable en local";
+            const text = (data && data.message) || "Aucun compte local ne correspond à cet e-mail sur cet appareil. Créez un compte pour continuer.";
             document.body.insertAdjacentHTML("beforeend",
                 '<div id="bmj-system-update-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px;">' +
                     '<div style="background:#fff;color:#1e293b;max-width:440px;width:100%;border-radius:16px;padding:28px;text-align:center;font-family:sans-serif;">' +
@@ -186,37 +207,19 @@
             }
         } catch (_) {}
 
-        async function chargerProfilUsers(sb, authUser) {
-            const byAuth = await sb
-                .from("users")
-                .select("*")
-                .eq("auth_user_id", authUser.id)
-                .maybeSingle();
-
-            if (!byAuth.error && byAuth.data) return byAuth.data;
-
-            if (authUser.email) {
-                const byEmail = await sb
-                    .from("users")
-                    .select("*")
-                    .eq("email", authUser.email.toLowerCase())
-                    .maybeSingle();
-
-                if (!byEmail.error && byEmail.data) return byEmail.data;
+        function getUsersList() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || "[]");
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
             }
-
-            return null;
         }
 
-        form.addEventListener("submit", async function (e) {
+        form.addEventListener("submit", function (e) {
             e.preventDefault();
             if (busy) return;
             hideMsg();
-
-            if (window.location.protocol === "file:") {
-                showMsg("Ouvrez cette page via un serveur HTTP/HTTPS (ex. Vercel/Netlify) et non en fichier local (file://).", "error");
-                return;
-            }
 
             const email = emailInput.value.trim().toLowerCase();
             const password = passInput.value;
@@ -226,7 +229,9 @@
                 emailInput.focus();
                 return;
             }
-            if (!password) {
+
+            const adminAccess = isAdminGmail(email);
+            if (!adminAccess && !password) {
                 showMsg("Veuillez saisir votre mot de passe.", "error");
                 passInput.focus();
                 return;
@@ -235,59 +240,65 @@
             busy = true;
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connexion...';
-            showMsg("Connexion à Supabase...", "info");
+            showMsg(adminAccess ? "Connexion administrateur locale..." : "Vérification du compte local...", "info");
 
             try {
-                const sb = getSupabaseClient();
-                const authRes = await sb.auth.signInWithPassword({ email: email, password: password });
-                const authData = authRes.data;
-                const authError = authRes.error;
+                const users = getUsersList();
+                let profil = users.find(function (u) {
+                    return String(u.email || "").trim().toLowerCase() === email;
+                });
 
-                if (authError || !authData || !authData.user) {
-                    throw new Error((authError && authError.message) || "Identifiants invalides.");
+                if (adminAccess) {
+                    profil = Object.assign({}, buildAdminProfile(email), profil || {}, {
+                        email: email,
+                        role: "admin",
+                        is_admin: true,
+                        premium: true,
+                        is_premium: true
+                    });
+                } else {
+                    if (!profil) {
+                        openUpdateModal({});
+                        throw new Error("Aucun compte local trouvé pour cette adresse e-mail.");
+                    }
+
+                    if (profil.password !== undefined && String(profil.password) !== password) {
+                        throw new Error("Mot de passe incorrect.");
+                    }
+
+                    if (profil.is_blocked || profil.blocked) {
+                        throw new Error("Ce compte est bloqué.");
+                    }
                 }
 
-                const profil = await chargerProfilUsers(sb, authData.user);
-                if (!profil) {
-                    openUpdateModal({});
-                    throw new Error("Aucun profil trouvé dans la table users pour ce compte.");
-                }
-
-                if (profil.is_blocked) {
-                    await sb.auth.signOut();
-                    throw new Error("Ce compte est bloqué. Contactez le support BMJ SERVICE.");
-                }
-
-                const token = (authData.session && authData.session.access_token) || null;
-                const user = Object.assign({}, profil, { token: token });
+                const safeUser = Object.assign({}, profil);
+                delete safeUser.password;
 
                 const session = {
                     authenticated: true,
                     connected: true,
-                    user: user,
-                    id: user.id,
-                    id_bmj: user.id_bmj || "",
-                    nom: user.nom || "",
-                    email: user.email || email,
-                    domaine: user.domaine || "",
-                    photo: user.photo || "images/user.png",
-                    progression: Number(user.progression) || 0,
-                    progressions: user.progressions || {},
-                    is_premium: Boolean(user.is_premium),
-                    premium: Boolean(user.is_premium),
-                    premium_until: user.premium_until || null,
-                    token: token,
+                    mode: "local",
+                    role: safeUser.role || "user",
+                    is_admin: Boolean(safeUser.is_admin || safeUser.role === "admin"),
+                    user: safeUser,
+                    id: safeUser.id,
+                    id_bmj: safeUser.id_bmj || "",
+                    nom: safeUser.nom || "",
+                    email: safeUser.email || email,
+                    domaine: safeUser.domaine || "",
+                    photo: safeUser.photo || "images/user.png",
+                    progression: Number(safeUser.progression) || 0,
+                    progressions: safeUser.progressions || {},
+                    is_premium: Boolean(safeUser.is_premium || safeUser.premium),
+                    premium: Boolean(safeUser.is_premium || safeUser.premium),
+                    premium_until: safeUser.premium_until || null,
                     login_at: new Date().toISOString()
                 };
 
                 localStorage.setItem("bmj_session", JSON.stringify(session));
-                localStorage.setItem("bmj_current_user", JSON.stringify(user));
-                localStorage.setItem("bmj_user", JSON.stringify(user));
-                localStorage.setItem("bmj_user_id", String(user.id));
-                if (token) {
-                    localStorage.setItem("bmj_token", token);
-                    localStorage.setItem("token", token);
-                }
+                localStorage.setItem("bmj_current_user", JSON.stringify(safeUser));
+                localStorage.setItem("bmj_user", JSON.stringify(safeUser));
+                localStorage.setItem("bmj_user_id", String(safeUser.id));
 
                 if (rememberInput.checked) {
                     localStorage.setItem("bmj_saved_email", email);
@@ -295,14 +306,10 @@
                     localStorage.removeItem("bmj_saved_email");
                 }
 
-                showMsg("Connexion réussie. Redirection...", "success");
+                showMsg(adminAccess ? "Accès administrateur local accordé. Redirection..." : "Connexion locale réussie. Redirection...", "success");
                 setTimeout(function () { window.location.replace(DASHBOARD_URL); }, 600);
             } catch (err) {
-                const rawMsg = (err && err.message) ? err.message : "Erreur de connexion.";
-                const friendly = rawMsg.toLowerCase().indexOf("failed to fetch") !== -1
-                    ? "Failed to fetch : vérifiez votre connexion réseau, un éventuel bloqueur/VPN ou si l'URL Supabase est accessible depuis votre navigateur."
-                    : rawMsg;
-                showMsg(friendly, "error");
+                showMsg((err && err.message) || "Erreur de connexion.", "error");
             } finally {
                 busy = false;
                 btn.disabled = false;

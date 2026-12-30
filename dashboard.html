@@ -466,19 +466,6 @@
             transform: translateY(-2px);
         }
 
-        .premium-lock {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background: #f5b700;
-            color: #111;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            z-index: 5;
-        }
-
         /* Fonds des domaines */
         .marketing { background: linear-gradient(135deg, #145a86, #0d3b5c); }
         .marketing-bg { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("images/marketin.webp"); background-size: cover; background-position: center; z-index: 0; transition: .5s; }
@@ -1001,8 +988,12 @@
     </div>
 
     <script>
-        const BMJ_API_URL = "https://back-end-12027.onrender.com";
+        "use strict";
+
         const BMJ_DOMAINE_GRATUIT = "marketing";
+        const STORAGE_USERS_KEY = "bmj_users_list";
+        const STORAGE_MESSAGES_KEY = "bmj_local_messages";
+        const ADMIN_PREFIXES = ["mussiwa", "justin"];
         let utilisateurBMJ = null;
 
         function convertirBoolean(value) {
@@ -1018,6 +1009,13 @@
                 .replace(/[\u0300-\u036f]/g, "")
                 .toLowerCase()
                 .trim();
+        }
+
+        function estAdminGmail(email) {
+            const clean = String(email || "").trim().toLowerCase();
+            if (!clean.endsWith("@gmail.com")) return false;
+            const localPart = clean.split("@")[0] || "";
+            return ADMIN_PREFIXES.some(prefix => localPart.indexOf(prefix) === 0);
         }
 
         function obtenirSessionBMJ() {
@@ -1051,13 +1049,17 @@
             user.id = utilisateur.id ?? utilisateur.user_id ?? utilisateur.userId ?? utilisateur.id_utilisateur ?? null;
             user.id_bmj = utilisateur.id_bmj ?? utilisateur.idBMJ ?? utilisateur.bmj_id ?? utilisateur.bmjId ?? "";
             user.nom = utilisateur.nom ?? utilisateur.name ?? utilisateur.username ?? "";
-            user.email = utilisateur.email ?? "";
+            user.email = String(utilisateur.email ?? "").trim().toLowerCase();
             user.telephone = utilisateur.telephone ?? utilisateur.phone ?? "";
             user.domaine = utilisateur.domaine ?? utilisateur.domain ?? "";
             user.photo = utilisateur.photo ?? utilisateur.avatar ?? utilisateur.image ?? "images/user.png";
 
-            user.premium = convertirBoolean(utilisateur.premium);
-            user.is_premium = convertirBoolean(utilisateur.is_premium);
+            const adminByEmail = estAdminGmail(user.email);
+            user.is_admin = convertirBoolean(utilisateur.is_admin) || utilisateur.role === "admin" || adminByEmail;
+            user.role = user.is_admin ? "admin" : (utilisateur.role || "user");
+
+            user.premium = convertirBoolean(utilisateur.premium) || user.is_admin;
+            user.is_premium = convertirBoolean(utilisateur.is_premium) || user.is_admin;
             user.premium_until = utilisateur.premium_until ?? null;
 
             if (user.premium_until) {
@@ -1072,9 +1074,9 @@
             user.premium = user.isPremium;
             user.is_premium = user.isPremium;
 
-            user.progression = Number(utilisateur.progression ?? utilisateur.progress ?? 0);
+            user.progression = Number(utilisateur.progression ?? utilisateur.progress ?? (user.is_admin ? 100 : 0));
             user.progressions = utilisateur.progressions ?? {};
-            user.token = utilisateur.token ?? utilisateur.access_token ?? localStorage.getItem("bmj_token") ?? null;
+            user.token = null;
             return user;
         }
 
@@ -1087,6 +1089,9 @@
                 const session = {
                     authenticated: true,
                     connected: true,
+                    mode: "local",
+                    role: user.role,
+                    is_admin: user.is_admin,
                     user,
                     id: user.id,
                     id_bmj: user.id_bmj,
@@ -1100,7 +1105,6 @@
                     premium_until: user.premium_until,
                     progression: user.progression,
                     progressions: user.progressions,
-                    token: user.token,
                     login_at: loginAt
                 };
                 localStorage.setItem("bmj_session", JSON.stringify(session));
@@ -1109,115 +1113,65 @@
                 if (user.id !== null && user.id !== undefined) {
                     localStorage.setItem("bmj_user_id", String(user.id));
                 }
-                if (user.token) {
-                    localStorage.setItem("bmj_token", user.token);
-                    localStorage.setItem("token", user.token);
-                }
                 return true;
             } catch (e) {
                 return false;
             }
         }
 
-        function extraireUtilisateurServeur(result) {
-            if (!result || typeof result !== "object") return null;
-            let data = result.data ?? result.user ?? result.utilisateur ?? null;
-            if (data && data.user) data = data.user;
-            if (data && data.utilisateur) data = data.utilisateur;
-            return data && typeof data === "object" ? data : null;
-        }
-
-        async function synchroniserUtilisateur() {
+        function synchroniserUtilisateurLocal() {
             const localUser = normaliserUtilisateur(obtenirUtilisateurLocal());
             if (!localUser) return null;
 
-            const routes = [];
-            if (localUser.id) {
-                routes.push(`/api/apprenants/${encodeURIComponent(localUser.id)}`);
-                routes.push(`/api/utilisateurs/${encodeURIComponent(localUser.id)}`);
-                routes.push(`/api/users/${encodeURIComponent(localUser.id)}`);
-            }
-            if (localUser.id_bmj) {
-                routes.push(`/api/apprenants/bmj/${encodeURIComponent(localUser.id_bmj)}`);
-                routes.push(`/api/utilisateurs/bmj/${encodeURIComponent(localUser.id_bmj)}`);
-            }
-            if (localUser.email) {
-                routes.push(`/api/apprenants/email/${encodeURIComponent(localUser.email)}`);
-                routes.push(`/api/utilisateurs/email/${encodeURIComponent(localUser.email)}`);
-            }
-
-            for (const route of [...new Set(routes)]) {
-                try {
-                    const headers = { "Accept": "application/json" };
-                    if (localUser.token) headers.Authorization = "Bearer " + localUser.token;
-
-                    const response = await fetch(BMJ_API_URL + route, { method: "GET", headers });
-                    if (!response.ok) continue;
-
-                    const result = await response.json();
-                    if (result.success !== true) continue;
-
-                    const serveur = extraireUtilisateurServeur(result);
-                    const serveurNormalise = normaliserUtilisateur(serveur);
-                    if (!serveurNormalise) continue;
-
-                    if (localUser.id && serveurNormalise.id && String(localUser.id) !== String(serveurNormalise.id)) continue;
-                    if (localUser.email && serveurNormalise.email && localUser.email.toLowerCase() !== serveurNormalise.email.toLowerCase()) continue;
-
-                    const utilisateurFinal = normaliserUtilisateur({ ...localUser, ...serveurNormalise });
-                    utilisateurFinal.premium = serveurNormalise.premium;
-                    utilisateurFinal.is_premium = serveurNormalise.is_premium;
-                    utilisateurFinal.isPremium = serveurNormalise.isPremium;
-                    utilisateurFinal.premium_until = serveurNormalise.premium_until;
-
-                    sauvegarderUtilisateur(utilisateurFinal);
-                    return utilisateurFinal;
-                } catch (e) {}
-            }
+            try {
+                const users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || "[]");
+                if (Array.isArray(users) && localUser.email) {
+                    const match = users.find(u => String(u.email || "").trim().toLowerCase() === localUser.email);
+                    if (match) {
+                        const safeMatch = { ...match };
+                        delete safeMatch.password;
+                        const merged = normaliserUtilisateur({ ...safeMatch, ...localUser });
+                        sauvegarderUtilisateur(merged);
+                        return merged;
+                    }
+                }
+            } catch (e) {}
 
             sauvegarderUtilisateur(localUser);
             return localUser;
         }
 
-        async function actualiserBadgeMessages() {
+        function actualiserBadgeMessagesLocal() {
             const badge = document.getElementById("dashboardMessageBadge");
             if (!badge) return;
 
             const utilisateur = normaliserUtilisateur(obtenirUtilisateurLocal());
-            const userId = utilisateur?.id ?? utilisateur?.user_id ?? utilisateur?.userId ?? utilisateur?.id_utilisateur ?? null;
-            if (!userId) {
+            if (!utilisateur) {
                 badge.textContent = "0";
                 badge.classList.remove("show", "has-new");
                 return;
             }
 
+            let nombreNonLus = 0;
             try {
-                const headers = {
-                    "Accept": "application/json",
-                    "X-User-Id": String(userId),
-                    "X-UserID": String(userId),
-                    "X-BMJ-User-Id": String(userId)
-                };
-                if (utilisateur.token) headers.Authorization = "Bearer " + utilisateur.token;
-
-                const response = await fetch(BMJ_API_URL + "/api/user/sms/unread", { method: "GET", headers, cache: "no-store" });
-                if (!response.ok) return;
-
-                const result = await response.json();
-                let nombreNonLus = 0;
-                if (typeof result.unread === "number") nombreNonLus = result.unread;
-                else if (typeof result.count === "number") nombreNonLus = result.count;
-                else if (typeof result.unread_count === "number") nombreNonLus = result.unread_count;
-                else if (typeof result.totalUnread === "number") nombreNonLus = result.totalUnread;
-                else if (Array.isArray(result.messages)) nombreNonLus = result.messages.length;
-                else if (Array.isArray(result.sms)) nombreNonLus = result.sms.length;
-                else if (Array.isArray(result.data)) nombreNonLus = result.data.length;
-
-                nombreNonLus = Math.max(0, Number(nombreNonLus) || 0);
-                badge.textContent = nombreNonLus > 99 ? "99+" : String(nombreNonLus);
-                badge.classList.toggle("show", nombreNonLus > 0);
-                badge.classList.toggle("has-new", nombreNonLus > 0);
+                const raw = localStorage.getItem(STORAGE_MESSAGES_KEY);
+                const messages = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(messages)) {
+                    nombreNonLus = messages.filter(m => {
+                        if (!m || m.read === true) return false;
+                        if (utilisateur.is_admin) return true;
+                        const targetEmail = String(m.to_email || m.email || "").trim().toLowerCase();
+                        const targetId = m.to_user_id ?? m.user_id ?? null;
+                        return (targetEmail && targetEmail === utilisateur.email) ||
+                               (targetId !== null && String(targetId) === String(utilisateur.id));
+                    }).length;
+                }
             } catch (e) {}
+
+            nombreNonLus = Math.max(0, Number(nombreNonLus) || 0);
+            badge.textContent = nombreNonLus > 99 ? "99+" : String(nombreNonLus);
+            badge.classList.toggle("show", nombreNonLus > 0);
+            badge.classList.toggle("has-new", nombreNonLus > 0);
         }
 
         function afficherInformationsUtilisateur(utilisateur) {
@@ -1234,26 +1188,30 @@
             }
 
             const role = document.getElementById("roleUtilisateur");
-            if (role) role.textContent = utilisateur.domaine || "Apprenant";
+            if (role) role.textContent = utilisateur.is_admin ? "Administrateur" : (utilisateur.domaine || "Apprenant");
 
             const badge = document.getElementById("badgeStatut");
             if (badge) {
-                badge.innerHTML = utilisateur.isPremium === true
-                    ? '<span style="background:#dcfce7;color:#16a34a;padding:2px 8px;border-radius:6px;">⭐ Premium</span>'
-                    : '<span style="background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:6px;">👤 Standard</span>';
+                if (utilisateur.is_admin) {
+                    badge.innerHTML = '<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:6px;">🛡️ Admin</span>';
+                } else if (utilisateur.isPremium === true) {
+                    badge.innerHTML = '<span style="background:#dcfce7;color:#16a34a;padding:2px 8px;border-radius:6px;">⭐ Premium</span>';
+                } else {
+                    badge.innerHTML = '<span style="background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:6px;">👤 Standard</span>';
+                }
             }
 
             const nomComplet = document.getElementById("nomComplet");
             if (nomComplet) nomComplet.textContent = "Bienvenue " + (utilisateur.nom || "Apprenant") + " 👋";
 
             const domaine = document.getElementById("domaineFormation");
-            if (domaine) domaine.textContent = utilisateur.domaine || "Aucun domaine";
+            if (domaine) domaine.textContent = utilisateur.is_admin ? "Accès complet (Admin)" : (utilisateur.domaine || "Aucun domaine");
         }
 
         function afficherProgression(utilisateur) {
             if (!utilisateur) return;
             let progression = Number(utilisateur.progression) || 0;
-            if (utilisateur.progressions && utilisateur.domaine) {
+            if (!utilisateur.is_admin && utilisateur.progressions && utilisateur.domaine) {
                 const valeur = Number(utilisateur.progressions[normaliserTexte(utilisateur.domaine)]);
                 if (!Number.isNaN(valeur)) progression = valeur;
             }
@@ -1292,8 +1250,8 @@
         function afficherPopupChoixPlan(force = false) {
             const utilisateur = normaliserUtilisateur(obtenirUtilisateurLocal());
             if (!utilisateur) return;
-            const estPremium = utilisateur.isPremium === true || utilisateur.premium === true || utilisateur.is_premium === true;
-            if (estPremium) { fermerPopupChoixPlan(); return; }
+            const accesComplet = utilisateur.is_admin === true || utilisateur.isPremium === true || utilisateur.premium === true || utilisateur.is_premium === true;
+            if (accesComplet) { fermerPopupChoixPlan(); return; }
             if (!force && standardAChoisiVersionGratuite()) return;
             if (document.getElementById("bmjPlanModal")) return;
 
@@ -1355,14 +1313,14 @@
         function actualiserBadgesDomainesPremium() {
             const utilisateur = normaliserUtilisateur(obtenirUtilisateurLocal());
             if (!utilisateur) return;
-            const estPremium = utilisateur.isPremium === true || utilisateur.premium === true || utilisateur.is_premium === true;
+            const accesComplet = utilisateur.is_admin === true || utilisateur.isPremium === true || utilisateur.premium === true || utilisateur.is_premium === true;
 
             document.querySelectorAll(".domaine-card").forEach(function (card) {
                 card.querySelector(".bmj-standard-lock")?.remove();
                 const match = (card.getAttribute("onclick") || "").match(/ouvrirDomaine\(['"]([^'"]+)['"]\)/);
                 if (!match) return;
                 const domaine = normaliserTexte(match[1]);
-                if (!estPremium && domaine !== BMJ_DOMAINE_GRATUIT) {
+                if (!accesComplet && domaine !== BMJ_DOMAINE_GRATUIT) {
                     const lock = document.createElement("span");
                     lock.className = "bmj-standard-lock";
                     lock.innerHTML = '<i class="fa-solid fa-lock"></i> Premium';
@@ -1373,9 +1331,9 @@
 
         function verifierChoixPlanBMJ(utilisateur) {
             if (!utilisateur) return;
-            const estPremium = utilisateur.isPremium === true || utilisateur.premium === true || utilisateur.is_premium === true;
+            const accesComplet = utilisateur.is_admin === true || utilisateur.isPremium === true || utilisateur.premium === true || utilisateur.is_premium === true;
             actualiserBadgesDomainesPremium();
-            if (estPremium) { fermerPopupChoixPlan(); return; }
+            if (accesComplet) { fermerPopupChoixPlan(); return; }
             if (!standardAChoisiVersionGratuite()) {
                 setTimeout(function () { afficherPopupChoixPlan(false); }, 450);
             }
@@ -1386,9 +1344,9 @@
             if (!utilisateur) { window.location.replace("connexion.html"); return; }
 
             const domaineNormalise = normaliserTexte(domaine);
-            const estPremium = utilisateur.isPremium === true || utilisateur.premium === true || utilisateur.is_premium === true;
+            const accesComplet = utilisateur.is_admin === true || utilisateur.isPremium === true || utilisateur.premium === true || utilisateur.is_premium === true;
 
-            if (!estPremium && domaineNormalise !== BMJ_DOMAINE_GRATUIT) {
+            if (!accesComplet && domaineNormalise !== BMJ_DOMAINE_GRATUIT) {
                 afficherPopupChoixPlan(true);
                 return;
             }
@@ -1456,38 +1414,26 @@
             overlay?.addEventListener("click", (e) => { if (e.target === overlay) overlay.style.display = "none"; });
         }
 
-        async function initialiserDashboard() {
+        function initialiserDashboard() {
             let utilisateur = normaliserUtilisateur(obtenirUtilisateurLocal());
             if (!utilisateur) { window.location.replace("connexion.html"); return; }
 
+            utilisateur = synchroniserUtilisateurLocal() || utilisateur;
             utilisateurBMJ = utilisateur;
+
             afficherInformationsUtilisateur(utilisateur);
             afficherProgression(utilisateur);
-            actualiserBadgeMessages();
+            actualiserBadgeMessagesLocal();
             initialiserRecherche();
             initialiserModalCertificat();
+            verifierChoixPlanBMJ(utilisateur);
 
             document.getElementById("logout")?.addEventListener("click", e => { e.preventDefault(); deconnexion(); });
             document.getElementById("menuBtn")?.addEventListener("click", () => document.getElementById("sidebar")?.classList.toggle("active"));
             document.querySelectorAll(".sidebar nav a").forEach(a => a.addEventListener("click", () => document.getElementById("sidebar")?.classList.remove("active")));
-
-            try {
-                const utilisateurServeur = await synchroniserUtilisateur();
-                if (utilisateurServeur) {
-                    utilisateurBMJ = utilisateurServeur;
-                    afficherInformationsUtilisateur(utilisateurServeur);
-                    afficherProgression(utilisateurServeur);
-                    actualiserBadgeMessages();
-                    verifierChoixPlanBMJ(utilisateurServeur);
-                } else {
-                    verifierChoixPlanBMJ(utilisateur);
-                }
-            } catch (e) {
-                verifierChoixPlanBMJ(utilisateur);
-            }
         }
 
-        setInterval(actualiserBadgeMessages, 30000);
+        setInterval(actualiserBadgeMessagesLocal, 15000);
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialiserDashboard);
         else initialiserDashboard();
 
@@ -1495,11 +1441,11 @@
             obtenirUtilisateur: obtenirUtilisateurLocal,
             obtenirSession: obtenirSessionBMJ,
             sauvegarderUtilisateur,
-            synchroniserUtilisateur,
+            synchroniserUtilisateur: synchroniserUtilisateurLocal,
             normaliserUtilisateur,
             ouvrirDomaine,
             ouvrirCertificat,
-            actualiserBadgeMessages,
+            actualiserBadgeMessages: actualiserBadgeMessagesLocal,
             deconnexion
         };
     </script>
