@@ -1,4 +1,3 @@
-il: user.email,
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,14 +8,19 @@ il: user.email,
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", system-ui, -apple-system, sans-serif; }
         body {
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 24px;
-            background: linear-gradient(rgba(8, 30, 52, 0.85), rgba(8, 30, 52, 0.85)), url("images/login-bg.jpg") center/cover no-repeat fixed;
+            background: #081e34;
+            background-image: linear-gradient(rgba(8, 30, 52, 0.85), rgba(8, 30, 52, 0.85)), url("images/login-bg.jpg");
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
         }
         .container {
             width: 1060px;
@@ -25,8 +29,9 @@ il: user.email,
             grid-template-columns: 1fr 1fr;
             border-radius: 24px;
             overflow: hidden;
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.14);
             backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
         }
         .left { padding: 56px; color: #fff; display: flex; flex-direction: column; justify-content: center; }
@@ -40,7 +45,7 @@ il: user.email,
         .right { background: #fff; padding: 48px; }
         .right h2 { color: #145A86; text-align: center; font-size: 32px; margin-bottom: 8px; }
         .subtitle { color: #666; text-align: center; font-size: 14px; margin-bottom: 26px; }
-        #message { display: none; padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; }
+        #message { display: none; padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; line-height: 1.45; word-break: break-word; }
         #message.error { display: block; background: #fff0f0; color: #b42318; border: 1px solid #f2b8b5; }
         #message.success { display: block; background: #e8f7ee; color: #16713b; border: 1px solid #a9dfbd; }
         #message.info { display: block; background: #eef6ff; color: #145A86; border: 1px solid #bdd7f0; }
@@ -49,14 +54,14 @@ il: user.email,
         .input-box { position: relative; }
         .input-box .left-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #145A86; }
         .form-group input {
-            width: 100%; height: 50px; padding: 0 46px; border: 1px solid #ddd; border-radius: 12px; font-size: 15px; outline: none;
+            width: 100%; height: 50px; padding: 0 46px; border: 1px solid #ddd; border-radius: 12px; font-size: 15px; outline: none; background: #fff; color: #111;
         }
         .form-group input:focus { border-color: #145A86; box-shadow: 0 0 0 3px rgba(20, 90, 134, 0.12); }
         .password-toggle {
             position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
             border: none; background: transparent; color: #666; width: 36px; height: 36px; cursor: pointer;
         }
-        .options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: 13px; }
+        .options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: 13px; gap: 8px; flex-wrap: wrap; }
         .remember { display: flex; align-items: center; gap: 8px; color: #555; cursor: pointer; }
         .options a { color: #145A86; font-weight: 600; text-decoration: none; }
         #btnConnexion {
@@ -113,14 +118,13 @@ il: user.email,
         </section>
     </main>
 
-    <script type="module">
-        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script>
+        "use strict";
 
         const SUPABASE_URL = "https://budaxxjlgtnqrizgqev.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_zWth0I4_t9q66VX_zDaFzA_zn_QSQpa";
         const DASHBOARD_URL = "dashboard.html";
-
-        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const form = document.getElementById("loginForm");
         const emailInput = document.getElementById("identifiant");
@@ -133,9 +137,9 @@ il: user.email,
 
         let busy = false;
 
-        function showMsg(text, type = "error") {
+        function showMsg(text, type) {
             msg.textContent = text;
-            msg.className = type;
+            msg.className = type || "error";
             msg.style.display = "block";
         }
 
@@ -145,23 +149,30 @@ il: user.email,
             msg.style.display = "none";
         }
 
+        function getSupabaseClient() {
+            if (!window.supabase || typeof window.supabase.createClient !== "function") {
+                throw new Error("Le SDK Supabase ne s'est pas chargé (vérifiez votre connexion internet ou un bloqueur).");
+            }
+            return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
         function openUpdateModal(data) {
             if (document.getElementById("bmj-system-update-modal")) return;
             const redirectUrl = (data && data.redirect_url) || "inscription.html";
             const title = (data && data.title) || "Compte à finaliser";
             const text = (data && data.message) || "Votre authentification est active mais votre profil BMJ SERVICE est introuvable. Veuillez créer ou compléter votre compte.";
-            document.body.insertAdjacentHTML("beforeend", `
-                <div id="bmj-system-update-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px;">
-                    <div style="background:#fff;color:#1e293b;max-width:440px;width:100%;border-radius:16px;padding:28px;text-align:center;font-family:sans-serif;">
-                        <h3 style="margin:0 0 12px;color:#0f172a;">${title}</h3>
-                        <p style="margin:0 0 22px;color:#475569;line-height:1.6;">${text}</p>
-                        <a href="${redirectUrl}" style="display:block;background:#145A86;color:#fff;text-decoration:none;padding:13px;border-radius:10px;font-weight:600;">Créer un nouveau compte</a>
-                    </div>
-                </div>
-            `);
+            document.body.insertAdjacentHTML("beforeend",
+                '<div id="bmj-system-update-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px;">' +
+                    '<div style="background:#fff;color:#1e293b;max-width:440px;width:100%;border-radius:16px;padding:28px;text-align:center;font-family:sans-serif;">' +
+                        '<h3 style="margin:0 0 12px;color:#0f172a;">' + title + '</h3>' +
+                        '<p style="margin:0 0 22px;color:#475569;line-height:1.6;">' + text + '</p>' +
+                        '<a href="' + redirectUrl + '" style="display:block;background:#145A86;color:#fff;text-decoration:none;padding:13px;border-radius:10px;font-weight:600;">Créer un nouveau compte</a>' +
+                    '</div>' +
+                '</div>'
+            );
         }
 
-        toggle.addEventListener("click", () => {
+        toggle.addEventListener("click", function () {
             const isPass = passInput.type === "password";
             passInput.type = isPass ? "text" : "password";
             icon.className = isPass ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
@@ -175,8 +186,8 @@ il: user.email,
             }
         } catch (_) {}
 
-        async function chargerProfilUsers(authUser) {
-            const byAuth = await supabase
+        async function chargerProfilUsers(sb, authUser) {
+            const byAuth = await sb
                 .from("users")
                 .select("*")
                 .eq("auth_user_id", authUser.id)
@@ -185,7 +196,7 @@ il: user.email,
             if (!byAuth.error && byAuth.data) return byAuth.data;
 
             if (authUser.email) {
-                const byEmail = await supabase
+                const byEmail = await sb
                     .from("users")
                     .select("*")
                     .eq("email", authUser.email.toLowerCase())
@@ -197,15 +208,20 @@ il: user.email,
             return null;
         }
 
-        form.addEventListener("submit", async (e) => {
+        form.addEventListener("submit", async function (e) {
             e.preventDefault();
             if (busy) return;
             hideMsg();
 
+            if (window.location.protocol === "file:") {
+                showMsg("Ouvrez cette page via un serveur HTTP/HTTPS (ex. Vercel/Netlify) et non en fichier local (file://).", "error");
+                return;
+            }
+
             const email = emailInput.value.trim().toLowerCase();
             const password = passInput.value;
 
-            if (!email || !email.includes("@")) {
+            if (!email || email.indexOf("@") === -1) {
                 showMsg("Veuillez saisir une adresse e-mail valide.", "error");
                 emailInput.focus();
                 return;
@@ -218,40 +234,37 @@ il: user.email,
 
             busy = true;
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Connexion...`;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connexion...';
             showMsg("Connexion à Supabase...", "info");
 
             try {
-                const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-                    email,
-                    password
-                });
+                const sb = getSupabaseClient();
+                const authRes = await sb.auth.signInWithPassword({ email: email, password: password });
+                const authData = authRes.data;
+                const authError = authRes.error;
 
-                if (authError || !authData?.user) {
-                    throw new Error(authError?.message || "Identifiants invalides.");
+                if (authError || !authData || !authData.user) {
+                    throw new Error((authError && authError.message) || "Identifiants invalides.");
                 }
 
-                const profil = await chargerProfilUsers(authData.user);
+                const profil = await chargerProfilUsers(sb, authData.user);
                 if (!profil) {
                     openUpdateModal({});
                     throw new Error("Aucun profil trouvé dans la table users pour ce compte.");
                 }
 
                 if (profil.is_blocked) {
-                    await supabase.auth.signOut();
+                    await sb.auth.signOut();
                     throw new Error("Ce compte est bloqué. Contactez le support BMJ SERVICE.");
                 }
 
-                const token = authData.session?.access_token || null;
-                const user = {
-                    ...profil,
-                    token
-                };
+                const token = (authData.session && authData.session.access_token) || null;
+                const user = Object.assign({}, profil, { token: token });
 
                 const session = {
                     authenticated: true,
                     connected: true,
-                    user,
+                    user: user,
                     id: user.id,
                     id_bmj: user.id_bmj || "",
                     nom: user.nom || "",
@@ -263,7 +276,7 @@ il: user.email,
                     is_premium: Boolean(user.is_premium),
                     premium: Boolean(user.is_premium),
                     premium_until: user.premium_until || null,
-                    token,
+                    token: token,
                     login_at: new Date().toISOString()
                 };
 
@@ -283,13 +296,17 @@ il: user.email,
                 }
 
                 showMsg("Connexion réussie. Redirection...", "success");
-                setTimeout(() => window.location.replace(DASHBOARD_URL), 600);
+                setTimeout(function () { window.location.replace(DASHBOARD_URL); }, 600);
             } catch (err) {
-                showMsg(err.message || "Erreur de connexion.", "error");
+                const rawMsg = (err && err.message) ? err.message : "Erreur de connexion.";
+                const friendly = rawMsg.toLowerCase().indexOf("failed to fetch") !== -1
+                    ? "Failed to fetch : vérifiez votre connexion réseau, un éventuel bloqueur/VPN ou si l'URL Supabase est accessible depuis votre navigateur."
+                    : rawMsg;
+                showMsg(friendly, "error");
             } finally {
                 busy = false;
                 btn.disabled = false;
-                btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> Se connecter`;
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Se connecter';
             }
         });
     </script>
