@@ -180,8 +180,8 @@
         function openUpdateModal(data) {
             if (document.getElementById("bmj-system-update-modal")) return;
             const redirectUrl = (data && data.redirect_url) || "inscription.html";
-            const title = (data && data.title) || "Compte introuvable en local";
-            const text = (data && data.message) || "Aucun compte local ne correspond à cet e-mail sur cet appareil. Créez un compte pour continuer.";
+            const title = (data && data.title) || "Compte introuvable";
+            const text = (data && data.message) || "Aucun compte ne correspond à cet e-mail. Créez un compte pour continuer.";
             document.body.insertAdjacentHTML("beforeend",
                 '<div id="bmj-system-update-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px;">' +
                     '<div style="background:#fff;color:#1e293b;max-width:440px;width:100%;border-radius:16px;padding:28px;text-align:center;font-family:sans-serif;">' +
@@ -240,7 +240,7 @@
             busy = true;
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connexion...';
-            showMsg(adminAccess ? "Connexion administrateur..." : "Vérification du compte local...", "info");
+            showMsg(adminAccess ? "Connexion administrateur..." : "Vérification du compte...", "info");
 
             try {
                 const users = getUsersList();
